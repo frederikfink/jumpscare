@@ -1,0 +1,77 @@
+# Heads Up
+
+**Goal**: "my own simple version" of In Your Face, "a pure mac app": a splash screen
+1 minute before a meeting, "adjustable to 1 minute 5 minute or custom".
+**Look**: "much more simple mac like, black and white".
+**Bar**: smallest working version, for one person on one Mac.
+
+## Decisions
+
+- **D1. Meetings come from the Mac's Calendar app (EventKit).**
+  No extra scope · ≈14 files · easy to undo
+- **D2. The splash has Join, Snooze (1 minute) and Dismiss.** Return joins, Esc
+  dismisses. Join finds Meet, Zoom and Teams links, and is hidden without one.
+  Adds link detection · ≈2 files · easy to undo
+- **D3. One lead time for all meetings: 1, 5 or custom minutes.**
+  No extra scope · 1 file · easy to undo
+- **D4. Menu bar only, no Dock icon, covering every display.**
+  No extra scope · 2 files · easy to undo
+- **D5. Choose calendars, open at login, "Show a test splash".**
+  Adds two settings and a menu item · 2 files · easy to undo
+- **D6. Skip all-day, cancelled and declined events. Show during screen sharing.**
+  No extra scope · 1 file · easy to undo
+- **D7. Meetings starting together share one splash.**
+  No extra scope · 2 files · easy to undo
+- **D8. After sleep, still show up to 5 minutes into a meeting.**
+  No extra scope · 1 file · easy to undo
+- **D9. Ignore keys for the splash's first second**, so typing elsewhere can't join a
+  meeting by accident.
+  Adds a short delay · 1 file · easy to undo
+- **D10. Ad hoc signing with a fixed designated requirement, no certificate.** If macOS
+  still asks for calendar access after a rebuild, use a local certificate instead.
+  No extra scope · 1 file · easy to undo
+- **D11. Swift package built with the Command Line Tools, in ~/dev/heads-up.**
+  No extra scope · 2 files · easy to undo
+- **D12. A README and this plan.**
+  Adds 2 docs · 2 files · easy to undo
+- **D13. The splash is black and white only.** A flat background: black with white text
+  in dark mode, white with black text in light mode. System font, no gradient, no accent
+  color. It shows the title, the start time with a countdown, and the buttons, nothing
+  else. The menu and settings are standard macOS controls.
+  No extra scope · 1 file · easy to undo
+
+## Checks
+
+- With a lead of 1, 5 and 3 minutes, a test event's splash appears at that time.
+- It covers both displays, and appears over another app in full screen.
+- The splash uses only black, white and gray, and follows light and dark mode.
+- Join opens the event's Meet, Zoom or Teams link. Without a link there is no Join.
+- Snooze brings the splash back after 1 minute. Dismiss keeps it away.
+- Return pressed in the first second does nothing.
+- All-day, cancelled, declined and unticked-calendar events show no splash.
+- Moving an event in Calendar moves its splash.
+- Two events at 10:00 give one splash listing both.
+- Waking 2 minutes into a meeting shows it. Waking 6 minutes in doesn't.
+- After a rebuild and reinstall, macOS doesn't ask for calendar access again.
+- The app opens after logging out and in.
+
+**Test seams**: one pure function from events, settings and the current time to the next
+splash, and one from an event's text to its meeting link.
+
+## For architect
+
+- How the scheduler handles sleep, wake, calendar changes and snooze.
+- How the splash window takes the keyboard and sits above full-screen apps.
+
+## Not in scope
+
+- **Signing in to Google directly**: Calendar already syncs it. Revisit when late
+  syncing makes you miss a meeting.
+- **App Store release or sharing**: it's for one Mac. Revisit when someone else wants it.
+- **Sounds**: the splash is hard to miss. Revisit when you miss one away from the screen.
+- **Lead times per meeting**: one setting covers the request. Revisit when some
+  meetings need more preparation.
+- **Hiding during screen sharing**: revisit when a title shows to the wrong people.
+- **Themes and colors**: the look is black and white. Revisit when you want to choose.
+
+**Milestones**: none, this ships in one step.
