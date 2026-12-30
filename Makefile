@@ -45,12 +45,13 @@ $(ICON): scripts/icon.swift
 
 # Opened with an empty environment, since the app would otherwise inherit this one, and
 # a coding agent's cleanup kills whatever carries its session's variables.
+# macOS can still refuse for a moment after the old copy has quit, so it tries twice.
 install: app
 	pkill -x Jumpscare || true
 	while pgrep -qx Jumpscare; do sleep 0.1; done
 	rm -rf "/Applications/Jumpscare.app"
 	cp -R "$(APP)" /Applications/
-	env -i open "/Applications/Jumpscare.app"
+	env -i open "/Applications/Jumpscare.app" || { sleep 2; env -i open "/Applications/Jumpscare.app"; }
 
 # Without Xcode, Swift doesn't look for the Testing library where Apple installs it.
 DEV := /Library/Developer/CommandLineTools/Library/Developer
