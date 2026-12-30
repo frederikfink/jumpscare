@@ -1,4 +1,24 @@
-.PHONY: test
+.PHONY: app install test
+
+APP := .build/Heads Up.app
+ID := local.heads-up
+
+# A fixed requirement instead of the default one, which changes with every build and
+# would make macOS ask for calendar access again.
+app:
+	swift build -c release
+	rm -rf "$(APP)"
+	mkdir -p "$(APP)/Contents/MacOS"
+	cp Info.plist "$(APP)/Contents/Info.plist"
+	cp .build/release/HeadsUp "$(APP)/Contents/MacOS/HeadsUp"
+	codesign --force --sign - --identifier $(ID) \
+		--requirements '=designated => identifier "$(ID)"' "$(APP)"
+
+install: app
+	pkill -x HeadsUp || true
+	rm -rf "/Applications/Heads Up.app"
+	cp -R "$(APP)" /Applications/
+	open "/Applications/Heads Up.app"
 
 # Without Xcode, Swift doesn't look for the Testing library where Apple installs it.
 DEV := /Library/Developer/CommandLineTools/Library/Developer
