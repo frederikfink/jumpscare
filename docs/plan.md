@@ -34,17 +34,19 @@
   No extra scope · 2 files · easy to undo
 - **D12. A README and this plan.**
   Adds 2 docs · 2 files · easy to undo
-- **D13. The splash is black and white only.** A flat background: black with white text
-  in dark mode, white with black text in light mode. System font, no gradient, no accent
-  color. It shows the title, the start time with a countdown, and the buttons, nothing
-  else. The menu and settings are standard macOS controls.
-  No extra scope · 1 file · easy to undo
+- **D13. The splash is black and white, modern and quiet.** White text on black in dark
+  mode, black on white in light mode, at 85% over the blurred desktop. Left aligned,
+  regular weight, system font, pill buttons, no accent color. It fades in and out in a
+  quarter of a second, and the text rises slightly unless Reduce Motion is on. It shows
+  the title, the start time with a countdown, and the buttons, nothing else. The menu and
+  settings are standard macOS controls.
+  No extra scope · 2 files · easy to undo
 
 ## Checks
 
 - With a lead of 1, 5 and 3 minutes, a test event's splash appears at that time.
 - It covers both displays, and appears over another app in full screen.
-- The splash uses only black, white and gray, and follows light and dark mode.
+- The splash adds no color of its own, and follows light and dark mode.
 - Join opens the event's Meet, Zoom or Teams link. Without a link there is no Join.
 - Snooze brings the splash back after 1 minute. Dismiss keeps it away.
 - Return pressed in the first second does nothing.
