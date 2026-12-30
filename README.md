@@ -54,7 +54,7 @@ It's a small Swift package with no dependencies.
 
 ```sh
 make app    # build into .build/Jumpscare.app
-make dmg    # build the download, .build/Jumpscare.dmg
+make dmg    # build the download, .build/Jumpscare.dmg (needs Python 3.11)
 make test
 ```
 

@@ -3,6 +3,7 @@
 APP := .build/Jumpscare.app
 ICON := .build/AppIcon.icns
 ID := local.jumpscare
+DMGBUILD := .build/venv/bin/dmgbuild
 
 # A fixed requirement instead of the default one, which changes with every build and
 # would make macOS ask for calendar access again.
@@ -25,16 +26,17 @@ app: $(ICON)
 # The download, for both Apple and Intel chips. Without the fixed requirement, since on
 # someone else's Mac another app could claim it and use their calendar access.
 dmg: REQUIREMENTS :=
-dmg: $(ICON)
+dmg: $(ICON) $(DMGBUILD)
 	swift build -c release --triple arm64-apple-macosx --scratch-path .build/apple
 	swift build -c release --triple x86_64-apple-macosx --scratch-path .build/intel
 	lipo -create -output .build/universal .build/apple/release/Jumpscare .build/intel/release/Jumpscare
 	$(call bundle,.build/universal)
-	rm -rf .build/dmg
-	mkdir .build/dmg
-	cp -R "$(APP)" .build/dmg/
-	ln -s /Applications .build/dmg/Applications
-	hdiutil create -volname Jumpscare -srcfolder .build/dmg -format UDZO -ov .build/Jumpscare.dmg
+	swift scripts/dmg-background.swift .build
+	$(DMGBUILD) -s scripts/dmg.py Jumpscare .build/Jumpscare.dmg
+
+$(DMGBUILD):
+	python3 -m venv .build/venv
+	.build/venv/bin/pip install --quiet dmgbuild==2.0.0
 
 $(ICON): scripts/icon.swift
 	rm -rf .build/AppIcon.iconset
