@@ -19,7 +19,7 @@ import SwiftUI
                 today: today, hasAccess: calendar.hasAccess, opensAtLogin: preferences.opensAtLogin,
                 preferences: preferences, scheduler: scheduler)
         } label: {
-            Image(systemName: "calendar")
+            Image(systemName: preferences.menuBarIcon.symbol(isFilled: preferences.isMenuBarIconFilled))
             if let next = today.first { Text(next.time) }
         }
         Settings { SettingsView(preferences: preferences, calendar: calendar) }

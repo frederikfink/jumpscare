@@ -42,6 +42,9 @@
   the title, the start time with a countdown, and the buttons, nothing else. The menu and
   settings are standard macOS controls.
   No extra scope · 2 files · easy to undo
+- **D14. Choose the menu bar icon from eight SF Symbols, default or filled.** The filled
+  calendar is calendar.circle.fill, since Apple has no calendar.fill.
+  Adds two settings · 4 files · easy to undo
 
 ## Checks
 

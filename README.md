@@ -5,7 +5,7 @@ meeting starts, with the countdown in red. Join, snooze for a minute, or dismiss
 
 It reads the Mac's own Calendar app, so add your account in System Settings → Internet
 Accounts and turn Calendars on. In the app's settings, choose how many minutes before a
-meeting it shows, which calendars count, and whether it opens at login.
+meeting it shows, which calendars count, the menu bar icon, and whether it opens at login.
 
 ## Build
 

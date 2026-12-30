@@ -12,6 +12,14 @@ import ServiceManagement
         didSet { UserDefaults.standard.set(Array(excludedCalendars), forKey: "excludedCalendars") }
     }
 
+    var menuBarIcon = UserDefaults.standard.string(forKey: "menuBarIcon").flatMap(MenuBarIcon.init) ?? .calendar {
+        didSet { UserDefaults.standard.set(menuBarIcon.rawValue, forKey: "menuBarIcon") }
+    }
+
+    var isMenuBarIconFilled = UserDefaults.standard.bool(forKey: "isMenuBarIconFilled") {
+        didSet { UserDefaults.standard.set(isMenuBarIconFilled, forKey: "isMenuBarIconFilled") }
+    }
+
     /// Read from macOS each time, since it can also change in System Settings.
     var opensAtLogin: Bool {
         get {

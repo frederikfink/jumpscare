@@ -38,11 +38,23 @@ struct SettingsView: View {
                 }
             }
             Section {
+                Picker("Menu bar icon", selection: $preferences.menuBarIcon) {
+                    ForEach(MenuBarIcon.allCases, id: \.self) { icon in
+                        Image(systemName: icon.symbol(isFilled: preferences.isMenuBarIconFilled))
+                            .accessibilityLabel(String(describing: icon))
+                    }
+                }
+                .pickerStyle(.segmented)
+                Picker("Icon style", selection: $preferences.isMenuBarIconFilled) {
+                    Text("Default").tag(false)
+                    Text("Filled").tag(true)
+                }
+                .pickerStyle(.segmented)
                 Toggle("Open at login", isOn: $preferences.opensAtLogin)
             }
         }
         .formStyle(.grouped)
-        .frame(width: 400)
+        .frame(width: 440)
         .frame(minHeight: 320)
     }
 
