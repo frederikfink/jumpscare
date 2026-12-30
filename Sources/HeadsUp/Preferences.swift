@@ -1,12 +1,31 @@
 import Foundation
 import Observation
+import ServiceManagement
 
 @MainActor @Observable final class Preferences {
-    var leadMinutes = 1
+    var leadMinutes = UserDefaults.standard.object(forKey: "leadMinutes") as? Int ?? 1 {
+        didSet { UserDefaults.standard.set(leadMinutes, forKey: "leadMinutes") }
+    }
+
     /// Excluded rather than included, so a new calendar starts ticked.
-    var excludedCalendars: Set<String> = []
+    var excludedCalendars = Set(UserDefaults.standard.stringArray(forKey: "excludedCalendars") ?? []) {
+        didSet { UserDefaults.standard.set(Array(excludedCalendars), forKey: "excludedCalendars") }
+    }
+
+    /// Read from macOS each time, since it can also change in System Settings.
     var opensAtLogin: Bool {
-        get { fatalError("not implemented") }
-        set { fatalError("not implemented") }
+        get {
+            access(keyPath: \.opensAtLogin)
+            return SMAppService.mainApp.status == .enabled
+        }
+        set {
+            withMutation(keyPath: \.opensAtLogin) {
+                do {
+                    try newValue ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
+                } catch {
+                    NSLog("Heads Up couldn't change opening at login: \(error)")
+                }
+            }
+        }
     }
 }
