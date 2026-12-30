@@ -1,0 +1,61 @@
+import Foundation
+import Testing
+@testable import HeadsUp
+
+private let ten = Date(timeIntervalSince1970: 1_800_000_000)
+
+private func meeting(_ title: String, at start: Date = ten) -> Meeting {
+    Meeting(id: .init(event: title, start: start), title: title, link: nil)
+}
+
+private func titles(
+    _ meetings: [Meeting],
+    lead: Int = 1,
+    hiddenUntil: [Meeting.ID: Date] = [:],
+    at offset: TimeInterval
+) -> [String]? {
+    Splash.due(meetings, leadMinutes: lead, hiddenUntil: hiddenUntil, now: ten + offset)?
+        .meetings.map(\.title)
+}
+
+@Suite struct SplashTests {
+    @Test(arguments: [1, 3, 5]) func appearsAtTheLeadTime(lead: Int) {
+        let leadTime = TimeInterval(-lead * 60)
+        #expect(titles([meeting("Planning")], lead: lead, at: leadTime - 1) == nil)
+        #expect(titles([meeting("Planning")], lead: lead, at: leadTime) == ["Planning"])
+    }
+
+    @Test func staysUpToFiveMinutesIntoTheMeeting() {
+        #expect(titles([meeting("Planning")], at: 2 * 60) == ["Planning"])
+        #expect(titles([meeting("Planning")], at: 6 * 60) == nil)
+    }
+
+    @Test func meetingsStartingTogetherShareASplash() {
+        #expect(titles([meeting("Planning"), meeting("Dentist")], at: 0) == ["Dentist", "Planning"])
+    }
+
+    @Test func theEarlierMeetingShowsFirst() {
+        let early = meeting("Planning")
+        let late = meeting("Review", at: ten + 60)
+        #expect(titles([late, early], at: 30) == ["Planning"])
+        #expect(titles([late, early], hiddenUntil: [early.id: .distantFuture], at: 30) == ["Review"])
+    }
+
+    @Test func snoozedMeetingComesBack() {
+        let planning = meeting("Planning")
+        let snoozed = [planning.id: ten + 60]
+        #expect(titles([planning], hiddenUntil: snoozed, at: 59) == nil)
+        #expect(titles([planning], hiddenUntil: snoozed, at: 60) == ["Planning"])
+    }
+
+    @Test func snoozeNearTheEndStillComesBack() {
+        let planning = meeting("Planning")
+        #expect(titles([planning], hiddenUntil: [planning.id: ten + 350], at: 351) == ["Planning"])
+    }
+
+    @Test func dismissedMeetingStaysAwayUntilItMoves() {
+        let dismissed: [Meeting.ID: Date] = [meeting("Planning").id: .distantFuture]
+        #expect(titles([meeting("Planning")], hiddenUntil: dismissed, at: 0) == nil)
+        #expect(titles([meeting("Planning", at: ten + 600)], hiddenUntil: dismissed, at: 600) == ["Planning"])
+    }
+}
