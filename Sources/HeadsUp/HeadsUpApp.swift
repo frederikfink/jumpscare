@@ -24,7 +24,8 @@ import SwiftUI
     }
 
     private var today: [Meeting] {
-        calendar.meetings(excluding: preferences.excludedCalendars).filter(\.isToday)
+        calendar.meetings(excluding: preferences.excludedCalendars)
+            .filter { $0.isToday && $0.id.start > .now }
     }
 }
 
