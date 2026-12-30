@@ -45,6 +45,9 @@
 - **D14. Choose the menu bar icon from eight SF Symbols, default or filled.** The filled
   calendar is calendar.circle.fill, since Apple has no calendar.fill.
   Adds two settings · 4 files · easy to undo
+- **D15. The app icon is a flinch: uneven white lines bursting from a #f00 dot, on
+  black.** A script draws it during the build.
+  Adds a drawing script · 3 files · easy to undo
 
 ## Checks
 
