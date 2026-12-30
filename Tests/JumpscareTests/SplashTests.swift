@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import HeadsUp
+@testable import Jumpscare
 
 private let ten = Date(timeIntervalSince1970: 1_800_000_000)
 

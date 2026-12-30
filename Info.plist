@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleExecutable</key>
-	<string>HeadsUp</string>
+	<string>Jumpscare</string>
 	<key>CFBundleIdentifier</key>
-	<string>local.heads-up</string>
+	<string>local.jumpscare</string>
 	<key>CFBundleName</key>
-	<string>Heads Up</string>
+	<string>Jumpscare</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -19,6 +19,6 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>Heads Up reads your meetings so it can show a splash before they start.</string>
+	<string>Jumpscare reads your meetings so it can show a splash before they start.</string>
 </dict>
 </plist>

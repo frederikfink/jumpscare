@@ -23,7 +23,7 @@ import ServiceManagement
                 do {
                     try newValue ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
                 } catch {
-                    NSLog("Heads Up couldn't change opening at login: \(error)")
+                    NSLog("Jumpscare couldn't change opening at login: \(error)")
                 }
             }
         }

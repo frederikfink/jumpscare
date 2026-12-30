@@ -1,4 +1,4 @@
-# Heads Up
+# Jumpscare
 
 A Mac menu bar app that fills every display with a black and white splash before a
 meeting starts. Join, snooze for a minute, or dismiss it. Return joins, Esc dismisses.

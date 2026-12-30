@@ -2,10 +2,10 @@
 import PackageDescription
 
 let package = Package(
-    name: "HeadsUp",
+    name: "Jumpscare",
     platforms: [.macOS(.v15)],
     targets: [
-        .executableTarget(name: "HeadsUp"),
-        .testTarget(name: "HeadsUpTests", dependencies: ["HeadsUp"]),
+        .executableTarget(name: "Jumpscare"),
+        .testTarget(name: "JumpscareTests", dependencies: ["Jumpscare"]),
     ]
 )

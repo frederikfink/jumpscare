@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import HeadsUp
+@testable import Jumpscare
 
 @Suite struct MeetingLinkTests {
     @Test(arguments: [

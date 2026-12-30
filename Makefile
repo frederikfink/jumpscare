@@ -1,7 +1,7 @@
 .PHONY: app install test
 
-APP := .build/Heads Up.app
-ID := local.heads-up
+APP := .build/Jumpscare.app
+ID := local.jumpscare
 
 # A fixed requirement instead of the default one, which changes with every build and
 # would make macOS ask for calendar access again.
@@ -10,15 +10,15 @@ app:
 	rm -rf "$(APP)"
 	mkdir -p "$(APP)/Contents/MacOS"
 	cp Info.plist "$(APP)/Contents/Info.plist"
-	cp .build/release/HeadsUp "$(APP)/Contents/MacOS/HeadsUp"
+	cp .build/release/Jumpscare "$(APP)/Contents/MacOS/Jumpscare"
 	codesign --force --sign - --identifier $(ID) \
 		--requirements '=designated => identifier "$(ID)"' "$(APP)"
 
 install: app
-	pkill -x HeadsUp || true
-	rm -rf "/Applications/Heads Up.app"
+	pkill -x Jumpscare || true
+	rm -rf "/Applications/Jumpscare.app"
 	cp -R "$(APP)" /Applications/
-	open "/Applications/Heads Up.app"
+	open "/Applications/Jumpscare.app"
 
 # Without Xcode, Swift doesn't look for the Testing library where Apple installs it.
 DEV := /Library/Developer/CommandLineTools/Library/Developer

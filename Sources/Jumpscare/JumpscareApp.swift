@@ -1,6 +1,6 @@
 import SwiftUI
 
-@main struct HeadsUpApp: App {
+@main struct JumpscareApp: App {
     @State private var calendar: CalendarStore
     @State private var preferences: Preferences
     private let scheduler: AlertScheduler

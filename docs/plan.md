@@ -1,4 +1,4 @@
-# Heads Up
+# Jumpscare
 
 **Goal**: "my own simple version" of In Your Face, "a pure mac app": a splash screen
 1 minute before a meeting, "adjustable to 1 minute 5 minute or custom".
@@ -30,7 +30,7 @@
 - **D10. Ad hoc signing with a fixed designated requirement, no certificate.** If macOS
   still asks for calendar access after a rebuild, use a local certificate instead.
   No extra scope · 1 file · easy to undo
-- **D11. Swift package built with the Command Line Tools, in ~/dev/heads-up.**
+- **D11. Swift package built with the Command Line Tools, in ~/dev/jumpscare.**
   No extra scope · 2 files · easy to undo
 - **D12. A README and this plan.**
   Adds 2 docs · 2 files · easy to undo
