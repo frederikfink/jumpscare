@@ -1,4 +1,4 @@
-.PHONY: app dmg install release test
+.PHONY: app dmg install release test windows
 
 APP := .build/Jumpscare.app
 ICON := .build/AppIcon.icns
@@ -53,6 +53,19 @@ $(ICON): scripts/icon.swift
 	swift scripts/icon.swift .build/AppIcon.iconset
 	iconutil --convert icns --output $(ICON) .build/AppIcon.iconset
 
+# The Windows download, built on a Mac too: brew install dotnet makensis
+WINDOWS_VERSION = $(shell plutil -extract CFBundleShortVersionString raw Info.plist)
+WINDOWS_SETUP := .build/Jumpscare-Setup.exe
+WINDOWS_FLAGS :=
+
+windows:
+	rm -rf .build/windows
+	dotnet publish windows/App -c Release -o .build/windows -p:Version=$(WINDOWS_VERSION) $(WINDOWS_FLAGS)
+	# makensis crashes without a UTF-8 locale.
+	LC_ALL=en_US.UTF-8 makensis -V2 -DVERSION=$(WINDOWS_VERSION) \
+		-DFOUR_PART_VERSION=$$(echo $(WINDOWS_VERSION).0.0.0 | cut -d . -f 1-4) \
+		-DAPP=$(CURDIR)/.build/windows/Jumpscare.exe -DOUT=$(CURDIR)/$(WINDOWS_SETUP) windows/installer.nsi
+
 # Opened with an empty environment, since the app would otherwise inherit this one, and
 # a coding agent's cleanup kills whatever carries its session's variables.
 # macOS can still refuse for a moment after the old copy has quit, so it tries twice.
@@ -74,3 +87,4 @@ TEST_FLAGS := -Xswiftc -F$(DEV)/Frameworks -Xlinker -F$(DEV)/Frameworks \
 
 test:
 	swift test --disable-keychain $(TEST_FLAGS)
+	dotnet run --project windows/Tests
