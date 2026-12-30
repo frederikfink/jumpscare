@@ -77,7 +77,8 @@ splash, and one from an event's text to its meeting link.
 
 - **Signing in to Google directly**: Calendar already syncs it. Revisit when late
   syncing makes you miss a meeting.
-- **App Store release or sharing**: it's for one Mac. Revisit when someone else wants it.
+- **App Store release or a ready-made download**: the code is public and people build it
+  themselves. Revisit when someone wants it without building it.
 - **Sounds**: the splash is hard to miss. Revisit when you miss one away from the screen.
 - **Lead times per meeting**: one setting covers the request. Revisit when some
   meetings need more preparation.
