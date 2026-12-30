@@ -1,0 +1,15 @@
+<Window x:Class="Jumpscare.SplashWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Jumpscare splash" WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True"
+        Topmost="True" ShowInTaskbar="False" ShowActivated="False" WindowStartupLocation="Manual"
+        Background="{DynamicResource Cover}" Foreground="{DynamicResource Ink}"
+        FontFamily="{StaticResource Font}" UseLayoutRounding="True">
+  <StackPanel x:Name="Body" Margin="120" VerticalAlignment="Center" HorizontalAlignment="Left">
+    <StackPanel x:Name="MeetingList" />
+    <StackPanel x:Name="Buttons" Orientation="Horizontal" Margin="0,48,0,0">
+      <Button x:Name="SnoozeButton" Style="{StaticResource Pill}" Focusable="False" Margin="0,0,14,0" Click="Snooze">Snooze</Button>
+      <Button x:Name="DismissButton" Style="{StaticResource Pill}" Focusable="False" Click="Dismiss">Dismiss</Button>
+    </StackPanel>
+  </StackPanel>
+</Window>

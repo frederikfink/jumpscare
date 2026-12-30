@@ -1,0 +1,34 @@
+<Window x:Class="Jumpscare.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Jumpscare"
+        Title="Jumpscare settings" Icon="Jumpscare.ico" ThemeMode="System"
+        Width="540" SizeToContent="Height" MaxHeight="800" ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen">
+  <Window.Resources>
+    <Style x:Key="Heading" TargetType="TextBlock">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,28,0,10" />
+    </Style>
+  </Window.Resources>
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="28,20,28,28">
+      <TextBlock Style="{StaticResource Heading}" Margin="0,0,0,10">Show before</TextBlock>
+      <StackPanel Orientation="Horizontal">
+        <RadioButton x:Name="OneMinute" GroupName="Lead" Margin="0,0,20,0" Checked="ChooseLead">1 min</RadioButton>
+        <RadioButton x:Name="FiveMinutes" GroupName="Lead" Margin="0,0,20,0" Checked="ChooseLead">5 min</RadioButton>
+        <RadioButton x:Name="Custom" GroupName="Lead" Margin="0,0,12,0" Checked="ChooseLead">Custom</RadioButton>
+        <TextBox x:Name="Minutes" Width="56" MaxLength="2" VerticalAlignment="Center"
+                 AutomationProperties.Name="Minutes before, 1 to 60" TextChanged="TypeMinutes" LostFocus="ShowMinutes" />
+      </StackPanel>
+
+      <TextBlock Style="{StaticResource Heading}">Calendars</TextBlock>
+      <StackPanel x:Name="CalendarList" />
+      <local:CalendarLinkBox x:Name="LinkBox" />
+
+      <TextBlock Style="{StaticResource Heading}">Jumpscare</TextBlock>
+      <CheckBox x:Name="OpensAtLogin" Click="ChangeOpensAtLogin">Open at login</CheckBox>
+      <CheckBox x:Name="UpdatesAutomatically" Click="ChangeUpdatesAutomatically">Update automatically</CheckBox>
+      <TextBlock x:Name="VersionText" Margin="0,6,0,0" Opacity="0.7" />
+    </StackPanel>
+  </ScrollViewer>
+</Window>
