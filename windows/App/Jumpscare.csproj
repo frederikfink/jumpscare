@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Jumpscare</AssemblyName>
+    <RootNamespace>Jumpscare</RootNamespace>
+    <UseWPF>true</UseWPF>
+    <!-- For the icon in the notification area, which WPF doesn't have. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Jumpscare.ico</ApplicationIcon>
+    <Product>Jumpscare</Product>
+    <Company>Frederik Fink</Company>
+    <Description>Jumpscare</Description>
+    <!-- One file that runs without installing .NET first. -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <DebugType>embedded</DebugType>
+    <!-- WPF's own theme for the settings window. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/Jumpscare.Core.csproj" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.1" />
+    <Resource Include="Jumpscare.ico" />
+    <Resource Include="../../Resources/meet.png" Link="meet.png" />
+    <AssemblyMetadata Include="UpdateKey" Value="$(UpdateKey)" />
+    <AssemblyMetadata Include="UpdateFeed" Value="$(UpdateFeed)" />
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+</Project>

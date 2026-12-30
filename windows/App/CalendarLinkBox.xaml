@@ -1,0 +1,17 @@
+<UserControl x:Class="Jumpscare.CalendarLinkBox"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel>
+    <DockPanel>
+      <Button x:Name="AddButton" DockPanel.Dock="Right" Margin="8,0,0,0" MinWidth="72" IsDefault="True" Click="Add">Add</Button>
+      <TextBox x:Name="LinkBox" VerticalContentAlignment="Center" Padding="6,5"
+               AutomationProperties.Name="Private calendar link" TextChanged="ClearProblem" />
+    </DockPanel>
+    <TextBlock x:Name="ProblemText" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="Collapsed" />
+    <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Opacity="0.7" LineHeight="19">
+      <Hyperlink Click="OpenGoogle" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=UserControl}}">Open Google Calendar's settings</Hyperlink>,
+      choose your calendar on the left, and copy “Secret address in iCal format”. In Outlook on the web, publish the calendar
+      under Settings → Calendar → Shared calendars, and copy the ICS link.
+    </TextBlock>
+  </StackPanel>
+</UserControl>
