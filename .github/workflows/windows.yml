@@ -1,0 +1,69 @@
+name: Windows
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    # On a Mac, like a release.
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - run: brew install makensis
+      - run: dotnet run --project windows/Tests
+      - run: make windows
+      - name: Build two versions to update between, with a throwaway key
+        run: |
+          mkdir -p .build/setups keys
+          mv .build/Jumpscare-Setup.exe .build/setups/release.exe
+          public=$(echo 'import CryptoKit; import Foundation
+          let key = Curve25519.Signing.PrivateKey()
+          try key.rawRepresentation.base64EncodedString().write(toFile: "keys/update.key", atomically: true, encoding: .utf8)
+          print(key.publicKey.rawRepresentation.base64EncodedString())' | swift -)
+          for version in 1.0 1.1; do
+            make windows WINDOWS_VERSION=$version WINDOWS_SETUP=.build/setups/$version.exe \
+              WINDOWS_FLAGS="-p:UpdateKey=$public -p:UpdateFeed=http://127.0.0.1:8123/windows-update.txt"
+          done
+          JUMPSCARE_KEYS=keys WINDOWS_DOWNLOAD=http://127.0.0.1:8123/Jumpscare-Setup.exe \
+            scripts/windows-update.sh 1.1 .build/setups/1.1.exe .build/setups/1.1.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: setups
+          path: .build/setups
+  use:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        # Windows Server on Intel, and Windows 11 on ARM.
+        os: [windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - uses: actions/download-artifact@v8
+        with:
+          name: setups
+          path: setups
+      - run: dotnet run --project windows/Tests
+      - run: dotnet run --project windows/EndToEnd -- -showliveoutput
+        env:
+          SCREENSHOTS: ${{ github.workspace }}/screenshots
+          SETUP: setups/release.exe
+          OLD_SETUP: setups/1.0.exe
+          NEW_SETUP: setups/1.1.exe
+          NEW_FEED: setups/1.1.txt
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots-${{ matrix.os }}
+          path: screenshots
