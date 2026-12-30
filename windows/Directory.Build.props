@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup>
+    <!-- The Mac app's Info.plist holds the version and the update key for both. -->
+    <InfoPlist>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../Info.plist'))</InfoPlist>
+    <Version Condition="'$(Version)' == ''">$([System.Text.RegularExpressions.Regex]::Match($(InfoPlist), '(?s)CFBundleShortVersionString.*?string>([^&lt;]+)').Groups[1].Value)</Version>
+    <UpdateKey Condition="'$(UpdateKey)' == ''">$([System.Text.RegularExpressions.Regex]::Match($(InfoPlist), '(?s)SUPublicEDKey.*?string>([^&lt;]+)').Groups[1].Value)</UpdateKey>
+    <UpdateFeed Condition="'$(UpdateFeed)' == ''">https://github.com/frederikfink/jumpscare/releases/latest/download/windows-update.txt</UpdateFeed>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+</Project>

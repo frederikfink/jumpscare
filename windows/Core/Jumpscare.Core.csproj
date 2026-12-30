@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- No Windows in here, so its tests also run on a Mac. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Jumpscare</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Ical.Net" Version="5.2.4" />
+    <PackageReference Include="NetSparkleUpdater.Chaos.NaCl" Version="0.9.5" />
+  </ItemGroup>
+</Project>
