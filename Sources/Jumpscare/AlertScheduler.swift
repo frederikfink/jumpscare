@@ -41,7 +41,7 @@ import AppKit
     }
 
     private func handle(_ action: SplashAction, on splash: Splash) {
-        if case .join(let link) = action { NSWorkspace.shared.open(link) }
+        if case .join(let link) = action { MeetingService.open(link) }
         let hidden: Date = if case .snooze = action { .now + 60 } else { .distantFuture }
         for meeting in splash.meetings { hiddenUntil[meeting.id] = hidden }
         presentWhatIsDue()

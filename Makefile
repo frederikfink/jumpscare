@@ -15,6 +15,7 @@ define bundle
 	mkdir -p "$(APP)/Contents/MacOS" "$(APP)/Contents/Resources"
 	cp Info.plist "$(APP)/Contents/Info.plist"
 	cp $(ICON) "$(APP)/Contents/Resources/AppIcon.icns"
+	cp Resources/meet.png "$(APP)/Contents/Resources/meet.png"
 	cp $(1) "$(APP)/Contents/MacOS/Jumpscare"
 	codesign --force --sign - --identifier $(ID) $(REQUIREMENTS) "$(APP)"
 endef

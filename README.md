@@ -5,8 +5,8 @@ A Mac menu bar app that fills your screen before a meeting starts, so you can't 
 ![A splash covers the desktop a minute before a meeting, counts down in red, and Join opens the call](docs/demo.png)
 
 - **Fills every display**, above full-screen apps, with the meeting's name and a countdown.
-- **Join** opens the Google Meet, Zoom or Teams link. **Snooze** brings the splash back in a
-  minute. **Dismiss** closes it. Return joins and Esc dismisses.
+- **Join** opens the Google Meet, Zoom or Teams meeting. Zoom and Teams open straight in
+  their app if you have it. **Snooze** brings the splash back in a minute. **Dismiss** closes it. Return joins and Esc dismisses.
 - **You choose when it appears**: 1 minute before, 5 minutes before, or a number you pick.
 - **Shows your next meeting** in the menu bar.
 - **Skips** all-day, cancelled and declined events, and any calendar you turn off.
@@ -62,4 +62,4 @@ The decisions behind it are in [docs/plan.md](docs/plan.md).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), except the Google Meet icon, which belongs to Google.

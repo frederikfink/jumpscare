@@ -66,8 +66,16 @@ struct SplashView: View {
 
     @ViewBuilder private func joinButton(_ meeting: Meeting) -> some View {
         if let link = meeting.link {
-            Button("Join") { act(.join(link)) }
-                .buttonStyle(PillButtonStyle(isProminent: true))
+            Button { act(.join(link)) } label: {
+                HStack(spacing: 10) {
+                    if let icon = MeetingService.icon(for: link) {
+                        Image(nsImage: icon).resizable().scaledToFit().frame(width: 32, height: 32)
+                            .padding(.vertical, -4)  // as tall a button as the ones beside it
+                    }
+                    Text("Join \(MeetingService(link).rawValue)")
+                }
+            }
+            .buttonStyle(PillButtonStyle(isProminent: true))
         }
     }
 }

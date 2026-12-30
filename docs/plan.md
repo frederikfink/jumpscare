@@ -37,7 +37,8 @@
   Adds 2 docs · 2 files · easy to undo
 - **D13. The splash is black and white, modern and quiet.** White text on black in dark
   mode, black on white in light mode, at 85% over the blurred desktop. Left aligned,
-  regular weight, system font, pill buttons. The countdown is #f00 red, the only color.
+  regular weight, system font, pill buttons. The countdown is #f00 red, the only color
+  besides the logo on Join.
   It fades in and out in a quarter of a second, and the text rises slightly unless Reduce Motion is on. It shows
   the title, the start time with a countdown, and the buttons, nothing else. The menu and
   settings are standard macOS controls.
@@ -54,12 +55,17 @@
   about calendar access, so nothing is stored. Signing in to Google goes through the Mac's
   Internet Accounts, so there's no Google app to register.
   Adds one window and an account button in the settings and menu · 6 files · easy to undo
+- **D17. Join names its service, shows its logo, and opens Zoom and Teams straight in their
+  app when it's installed.** Only link formats with a source are converted; the rest open in
+  the browser. Google allows its icon on such a button. Microsoft doesn't, so Teams and Zoom
+  show the installed app's own icon, or none.
+  Adds one file and Google's icon · 4 files · easy to undo
 
 ## Checks
 
 - With a lead of 1, 5 and 3 minutes, a test event's splash appears at that time.
 - It covers both displays, and appears over another app in full screen.
-- The only color the splash adds is the red countdown, and it follows light and dark mode.
+- The only colors the splash adds are the red countdown and the logo on Join, and it follows light and dark mode.
 - Join opens the event's Meet, Zoom or Teams link. Without a link there is no Join.
 - Snooze brings the splash back after 1 minute. Dismiss keeps it away.
 - Return pressed in the first second does nothing.
