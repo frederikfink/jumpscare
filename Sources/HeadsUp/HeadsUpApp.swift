@@ -14,11 +14,49 @@ import SwiftUI
     }
 
     var body: some Scene {
-        MenuBarExtra("Heads Up", systemImage: "calendar") {
-            ForEach(calendar.meetings(excluding: preferences.excludedCalendars)) { Text($0.title) }
-            Button("Show a test splash") { scheduler.showTestSplash() }
-            SettingsLink()
+        MenuBarExtra {
+            MenuView(today: today, hasAccess: calendar.hasAccess, scheduler: scheduler)
+        } label: {
+            Image(systemName: "calendar")
+            if let next = today.first { Text(next.time) }
         }
-        Settings { Stepper("Minutes before", value: $preferences.leadMinutes, in: 1...60) }
+        Settings { SettingsView(preferences: preferences, calendar: calendar) }
     }
+
+    private var today: [Meeting] {
+        calendar.meetings(excluding: preferences.excludedCalendars).filter(\.isToday)
+    }
+}
+
+private struct MenuView: View {
+    let today: [Meeting]
+    let hasAccess: Bool
+    let scheduler: AlertScheduler
+    @Environment(\.openSettings) private var openSettings
+
+    var body: some View {
+        if hasAccess {
+            Section("Today") {
+                if today.isEmpty { Text("No more meetings") }
+                ForEach(today) { Text("\($0.time)  \($0.title)") }
+            }
+        } else {
+            CalendarAccessButton()
+        }
+        Divider()
+        Button("Show a test splash") { scheduler.showTestSplash() }
+        Button("Settings…") {
+            NSApp.activate()
+            openSettings()
+        }
+        .keyboardShortcut(",")
+        Divider()
+        Button("Quit") { NSApp.terminate(nil) }
+            .keyboardShortcut("q")
+    }
+}
+
+private extension Meeting {
+    var isToday: Bool { Calendar.current.isDateInToday(id.start) }
+    var time: String { id.start.formatted(date: .omitted, time: .shortened) }
 }
