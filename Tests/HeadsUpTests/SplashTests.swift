@@ -59,3 +59,12 @@ private func titles(
         #expect(titles([meeting("Planning", at: ten + 600)], hiddenUntil: dismissed, at: 600) == ["Planning"])
     }
 }
+
+@Suite struct CountdownTests {
+    @Test(arguments: [
+        (-300, "in 5:00"), (-58.4, "in 0:59"), (-1, "in 0:01"),
+        (0, "now"), (59, "now"), (60, "started 1 min ago"), (150, "started 2 min ago"),
+    ] as [(TimeInterval, String)]) func countsDownThenUp(offset: TimeInterval, text: String) {
+        #expect(Splash(start: ten, meetings: []).countdown(at: ten + offset) == text)
+    }
+}
