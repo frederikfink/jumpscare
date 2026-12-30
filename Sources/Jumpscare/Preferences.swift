@@ -25,6 +25,10 @@ import ServiceManagement
                 } catch {
                     NSLog("Jumpscare couldn't change opening at login: \(error)")
                 }
+                // Someone who once turned it off in System Settings has to allow it there.
+                if newValue, SMAppService.mainApp.status == .requiresApproval {
+                    SMAppService.openSystemSettingsLoginItems()
+                }
             }
         }
     }

@@ -16,8 +16,9 @@
   No extra scope · 1 file · easy to undo
 - **D4. Menu bar only, no Dock icon, covering every display.**
   No extra scope · 2 files · easy to undo
-- **D5. Choose calendars, open at login, "Show a test splash".**
-  Adds two settings and a menu item · 2 files · easy to undo
+- **D5. Choose calendars, open at login, "Show a test splash".** The menu warns while
+  opening at login is off, with an item that turns it on.
+  Adds two settings and two menu items · 3 files · easy to undo
 - **D6. Skip all-day, cancelled and declined events. Show during screen sharing.**
   No extra scope · 1 file · easy to undo
 - **D7. Meetings starting together share one splash.**

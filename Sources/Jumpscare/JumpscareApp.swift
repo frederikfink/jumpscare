@@ -15,7 +15,9 @@ import SwiftUI
 
     var body: some Scene {
         MenuBarExtra {
-            MenuView(today: today, hasAccess: calendar.hasAccess, scheduler: scheduler)
+            MenuView(
+                today: today, hasAccess: calendar.hasAccess, opensAtLogin: preferences.opensAtLogin,
+                preferences: preferences, scheduler: scheduler)
         } label: {
             Image(systemName: "calendar")
             if let next = today.first { Text(next.time) }
@@ -32,6 +34,9 @@ import SwiftUI
 private struct MenuView: View {
     let today: [Meeting]
     let hasAccess: Bool
+    /// Read by the app, which redraws every minute, so a change in System Settings shows here.
+    let opensAtLogin: Bool
+    let preferences: Preferences
     let scheduler: AlertScheduler
     @Environment(\.openSettings) private var openSettings
 
@@ -44,16 +49,25 @@ private struct MenuView: View {
         } else {
             CalendarAccessButton()
         }
-        Divider()
-        Button("Show a test splash") { scheduler.showTestSplash() }
-        Button("Settings…") {
-            NSApp.activate()
-            openSettings()
+        if !opensAtLogin {
+            Section("Won't open after a restart") {
+                Button("Turn on Open at login", systemImage: "exclamationmark.triangle") {
+                    preferences.opensAtLogin = true
+                }
+            }
         }
-        .keyboardShortcut(",")
-        Divider()
-        Button("Quit") { NSApp.terminate(nil) }
-            .keyboardShortcut("q")
+        Section {
+            Button("Show a test splash") { scheduler.showTestSplash() }
+            Button("Settings…") {
+                NSApp.activate()
+                openSettings()
+            }
+            .keyboardShortcut(",")
+        }
+        Section {
+            Button("Quit") { NSApp.terminate(nil) }
+                .keyboardShortcut("q")
+        }
     }
 }
 
