@@ -42,8 +42,9 @@
   the title, the start time with a countdown, and the buttons, nothing else. The menu and
   settings are standard macOS controls.
   No extra scope · 2 files · easy to undo
-- **D14. Choose the menu bar icon from eight SF Symbols, default or filled.** The filled
-  calendar is calendar.circle.fill, since Apple has no calendar.fill.
+- **D14. Choose the menu bar icon from eight SF Symbols and the app icon's burst, default
+  or filled.** The filled calendar is calendar.circle.fill, since Apple has no calendar.fill.
+  The burst takes the menu bar's color, so its dot isn't red there.
   Adds two settings · 4 files · easy to undo
 - **D15. The app icon is a flinch: uneven white lines bursting from a #f00 dot, on
   black.** A script draws it during the build.

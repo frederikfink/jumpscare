@@ -40,7 +40,7 @@ struct SettingsView: View {
             Section {
                 Picker("Menu bar icon", selection: $preferences.menuBarIcon) {
                     ForEach(MenuBarIcon.allCases, id: \.self) { icon in
-                        Image(systemName: icon.symbol(isFilled: preferences.isMenuBarIconFilled))
+                        icon.image(isFilled: preferences.isMenuBarIconFilled)
                             .accessibilityLabel(String(describing: icon))
                     }
                 }
@@ -54,7 +54,7 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 440)
+        .frame(width: 480)
         .frame(minHeight: 320)
     }
 
