@@ -10,7 +10,9 @@ A Mac menu bar app that fills your screen before a meeting starts, so you can't 
 - **You choose when it appears**: 1 minute before, 5 minutes before, or a number you pick.
 - **Shows your next meeting** in the menu bar.
 - **Skips** all-day, cancelled and declined events, and any calendar you turn off.
-- **Stays on your Mac**: it reads the Calendar app and sends nothing anywhere.
+- **Updates itself**, and never while a meeting is near.
+- **Keeps your meetings on your Mac**: it reads the Calendar app and sends nothing anywhere.
+  It only goes online to ask GitHub for a newer version.
 
 ## Install
 
@@ -28,8 +30,10 @@ Your Mac does the signing in, so Jumpscare never sees your password. Microsoft a
 calendars work too. To add another account later, choose **Add Google account…** in
 Jumpscare's settings, or go to System Settings → Internet Accounts, and turn on Calendars.
 
-**To update**, download it again and replace the one in Applications. macOS will ask you to
-allow it again. **To uninstall**, quit Jumpscare and delete it from Applications.
+**Updates** install by themselves from version 1.3 on. If you have an older one, download it
+again and replace the one in Applications. To be asked first, turn off **Update
+automatically** in the settings. **To uninstall**, quit Jumpscare and delete it from
+Applications.
 
 New events can take a few minutes to appear, because Calendar syncs on its own schedule.
 
@@ -48,13 +52,16 @@ This signs the app with a fixed identity, so macOS doesn't ask for calendar acce
 every build. Another app on your Mac could claim that identity and use the access. To avoid
 this, run `make install REQUIREMENTS=` instead. The download isn't signed this way.
 
+Your own build also updates itself to the next release, unless you turn that off.
+
 ## Development
 
-It's a small Swift package with no dependencies.
+It's a small Swift package. Its only dependency is [Sparkle](https://sparkle-project.org),
+which installs the updates.
 
 ```sh
 make app    # build into .build/Jumpscare.app
-make dmg    # build the download, .build/Jumpscare.dmg (needs Python 3.11)
+make dmg    # build the download, .build/Jumpscare.dmg (needs Python 3.11 and the release keys)
 make test
 ```
 

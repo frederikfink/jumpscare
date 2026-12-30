@@ -4,36 +4,45 @@ APP := .build/Jumpscare.app
 ICON := .build/AppIcon.icns
 ID := local.jumpscare
 DMGBUILD := .build/venv/bin/dmgbuild
+# Without the keychain, where it would look for a GitHub login it doesn't need.
+SWIFT_BUILD := swift build --disable-keychain -c release
 
-# A fixed requirement instead of the default one, which changes with every build and
-# would make macOS ask for calendar access again.
+# For a Mac without the release certificate: a fixed requirement instead of the default one,
+# which changes with every build and would make macOS ask for calendar access again.
 REQUIREMENTS := --requirements '=designated => identifier "$(ID)"'
 
-# Puts the app together from the program given.
+# Puts the app together from the program and the build folder given.
 define bundle
 	rm -rf "$(APP)"
-	mkdir -p "$(APP)/Contents/MacOS" "$(APP)/Contents/Resources"
+	mkdir -p "$(APP)/Contents/MacOS" "$(APP)/Contents/Resources" "$(APP)/Contents/Frameworks"
 	cp Info.plist "$(APP)/Contents/Info.plist"
 	cp $(ICON) "$(APP)/Contents/Resources/AppIcon.icns"
 	cp Resources/meet.png "$(APP)/Contents/Resources/meet.png"
 	cp $(1) "$(APP)/Contents/MacOS/Jumpscare"
-	codesign --force --sign - --identifier $(ID) $(REQUIREMENTS) "$(APP)"
+	cp -R $(2)/artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework \
+		"$(APP)/Contents/Frameworks/"
+	cp $(2)/artifacts/sparkle/Sparkle/LICENSE "$(APP)/Contents/Resources/Sparkle License.txt"
+	# Only sandboxed apps need these.
+	rm -rf "$(APP)/Contents/Frameworks/Sparkle.framework/XPCServices" \
+		"$(APP)/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices"
+	scripts/sign.sh "$(APP)" --identifier $(ID) $(REQUIREMENTS)
 endef
 
 app: $(ICON)
-	swift build -c release
-	$(call bundle,.build/release/Jumpscare)
+	$(SWIFT_BUILD)
+	$(call bundle,.build/release/Jumpscare,.build)
 
 # The download, for both Apple and Intel chips. Without the fixed requirement, since on
 # someone else's Mac another app could claim it and use their calendar access.
 dmg: REQUIREMENTS :=
 dmg: $(ICON) $(DMGBUILD)
-	swift build -c release --triple arm64-apple-macosx --scratch-path .build/apple
-	swift build -c release --triple x86_64-apple-macosx --scratch-path .build/intel
+	$(SWIFT_BUILD) --triple arm64-apple-macosx --scratch-path .build/apple
+	$(SWIFT_BUILD) --triple x86_64-apple-macosx --scratch-path .build/intel
 	lipo -create -output .build/universal .build/apple/release/Jumpscare .build/intel/release/Jumpscare
-	$(call bundle,.build/universal)
+	$(call bundle,.build/universal,.build/apple)
 	swift scripts/dmg-background.swift .build
 	$(DMGBUILD) -s scripts/dmg.py Jumpscare .build/Jumpscare.dmg
+	scripts/appcast.sh .build/Jumpscare.dmg .build/appcast.xml
 
 $(DMGBUILD):
 	python3 -m venv .build/venv
@@ -60,4 +69,4 @@ TEST_FLAGS := -Xswiftc -F$(DEV)/Frameworks -Xlinker -F$(DEV)/Frameworks \
 	-Xlinker -rpath -Xlinker $(DEV)/Frameworks -Xlinker -rpath -Xlinker $(DEV)/usr/lib
 
 test:
-	swift test $(TEST_FLAGS)
+	swift test --disable-keychain $(TEST_FLAGS)

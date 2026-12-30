@@ -28,4 +28,22 @@ struct Splash: Equatable, Sendable {
             meetings: due.filter { $0.id.start == start }.sorted { $0.title < $1.title }
         )
     }
+
+    /// Whether the app can restart without anyone noticing. A restart forgets snoozes and
+    /// dismissals, so no meeting may be near, even one that was already dealt with.
+    static func isQuiet(
+        _ meetings: [Meeting],
+        leadMinutes: Int,
+        hiddenUntil: [Meeting.ID: Date],
+        now: Date
+    ) -> Bool {
+        meetings.allSatisfy { meeting in
+            let start = meeting.id.start
+            let hidden = hiddenUntil[meeting.id] ?? .distantPast
+            let snoozeEnd = hidden == .distantFuture ? .distantPast : hidden
+            let timeToRestart: TimeInterval = 60
+            return now < start - TimeInterval(leadMinutes * 60) - timeToRestart
+                || now >= max(start, snoozeEnd) + grace
+        }
+    }
 }

@@ -60,6 +60,36 @@ private func titles(
     }
 }
 
+@Suite struct QuietTests {
+    private let planning = meeting("Planning")
+
+    private func isQuiet(hiddenUntil: Date? = nil, at offset: TimeInterval) -> Bool {
+        let hidden = hiddenUntil.map { [planning.id: $0] } ?? [:]
+        return Splash.isQuiet([planning], leadMinutes: 5, hiddenUntil: hidden, now: ten + offset)
+    }
+
+    @Test func neverRestartsAroundAMeeting() {
+        #expect(isQuiet(at: -361))
+        #expect(!isQuiet(at: -360))
+        #expect(!isQuiet(at: 299))
+        #expect(isQuiet(at: 300))
+    }
+
+    @Test func dismissingDoesNotMakeItQuiet() {
+        #expect(!isQuiet(hiddenUntil: .distantFuture, at: 0))
+        #expect(isQuiet(hiddenUntil: .distantFuture, at: 300))
+    }
+
+    @Test func waitsForASnoozeToEnd() {
+        #expect(!isQuiet(hiddenUntil: ten + 350, at: 340))
+        #expect(isQuiet(hiddenUntil: ten + 350, at: 650))
+    }
+
+    @Test func isQuietWithoutMeetings() {
+        #expect(Splash.isQuiet([], leadMinutes: 1, hiddenUntil: [:], now: ten))
+    }
+}
+
 @Suite struct CountdownTests {
     @Test(arguments: [
         (-300, "in 5:00"), (-58.4, "in 0:59"), (-1, "in 0:01"),

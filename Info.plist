@@ -22,5 +22,21 @@
 	<true/>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>Jumpscare reads your meetings so it can show a splash before they start.</string>
+	<key>SUFeedURL</key>
+	<string>https://github.com/frederikfink/jumpscare/releases/latest/download/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>uH9sSPbQ7WmxDELcnJviuk3Vr7eQSt5TfDdodlorLwc=</string>
+	<key>SURequireSignedFeed</key>
+	<true/>
+	<key>SURequireFeedBundleIdentifier</key>
+	<true/>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
+	<key>SUAllowsPackageUpdates</key>
+	<false/>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUAutomaticallyUpdate</key>
+	<true/>
 </dict>
 </plist>

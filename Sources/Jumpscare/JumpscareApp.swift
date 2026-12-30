@@ -4,20 +4,23 @@ import SwiftUI
     @State private var calendar: CalendarStore
     @State private var preferences: Preferences
     private let scheduler: AlertScheduler
+    private let updater: Updater
 
     init() {
         let calendar = CalendarStore()
         let preferences = Preferences()
         _calendar = State(initialValue: calendar)
         _preferences = State(initialValue: preferences)
-        scheduler = AlertScheduler(calendar: calendar, preferences: preferences)
+        let scheduler = AlertScheduler(calendar: calendar, preferences: preferences)
+        self.scheduler = scheduler
+        updater = Updater { scheduler.isQuiet }
     }
 
     var body: some Scene {
         MenuBarExtra {
             MenuView(
                 today: today, calendar: calendar, opensAtLogin: preferences.opensAtLogin,
-                preferences: preferences, scheduler: scheduler)
+                preferences: preferences, scheduler: scheduler, updater: updater)
         } label: {
             preferences.menuBarIcon.image(isFilled: preferences.isMenuBarIconFilled)
             if let next = today.first { Text(next.time) }
@@ -29,7 +32,7 @@ import SwiftUI
         .windowResizability(.contentSize)
         .restorationBehavior(.disabled)
         .defaultLaunchBehavior(CalendarStore.hasNeverAsked ? .presented : .suppressed)
-        Settings { SettingsView(preferences: preferences, calendar: calendar) }
+        Settings { SettingsView(preferences: preferences, calendar: calendar, updater: updater) }
     }
 
     private var today: [Meeting] {
@@ -45,6 +48,7 @@ private struct MenuView: View {
     let opensAtLogin: Bool
     let preferences: Preferences
     let scheduler: AlertScheduler
+    let updater: Updater
     @Environment(\.openSettings) private var openSettings
 
     var body: some View {
@@ -73,6 +77,7 @@ private struct MenuView: View {
                 openSettings()
             }
             .keyboardShortcut(",")
+            Button("Check for Updates…") { updater.check() }
         }
         Section {
             Button("Quit") { NSApp.terminate(nil) }

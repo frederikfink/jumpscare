@@ -32,9 +32,17 @@ import AppKit
         presentWhatIsDue()
     }
 
+    /// Whether restarting now would go unnoticed.
+    var isQuiet: Bool {
+        Splash.isQuiet(
+            meetings, leadMinutes: preferences.leadMinutes, hiddenUntil: hiddenUntil, now: .now)
+    }
+
+    private var meetings: [Meeting] {
+        calendar.meetings(excluding: preferences.excludedCalendars) + [testMeeting].compactMap(\.self)
+    }
+
     private func presentWhatIsDue() {
-        var meetings = calendar.meetings(excluding: preferences.excludedCalendars)
-        if let testMeeting { meetings.append(testMeeting) }
         presenter.present(
             Splash.due(
                 meetings, leadMinutes: preferences.leadMinutes, hiddenUntil: hiddenUntil, now: .now))

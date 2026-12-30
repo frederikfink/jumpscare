@@ -60,6 +60,13 @@
   the browser. Google allows its icon on such a button. Microsoft doesn't, so Teams and Zoom
   show the installed app's own icon, or none.
   Adds one file and Google's icon · 4 files · easy to undo
+- **D18. The app updates itself with Sparkle, from GitHub releases.** It installs when no
+  meeting is near, no snooze is running and no window is open. Updates and their feed are
+  signed with our own key, and the app with our own certificate, so calendar access survives
+  updates without Apple's $99 a year. `scripts/make-keys.sh` made both, in
+  `~/.config/jumpscare-release`. Losing them means everyone downloads once by hand.
+  Adds Sparkle, three signing scripts and one setting · 12 files · hard to undo once
+  released
 
 ## Checks
 
@@ -75,6 +82,8 @@
 - Waking 2 minutes into a meeting shows it. Waking 6 minutes in doesn't.
 - After a rebuild and reinstall, macOS doesn't ask for calendar access again.
 - The app opens after logging out and in.
+- An older version updates itself and reopens. A changed download, an edited feed and
+  another key are refused.
 
 **Test seams**: one pure function from events, settings and the current time to the next
 splash, and one from an event's text to its meeting link.

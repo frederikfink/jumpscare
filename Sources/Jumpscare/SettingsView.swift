@@ -3,13 +3,17 @@ import SwiftUI
 struct SettingsView: View {
     @Bindable var preferences: Preferences
     let calendar: CalendarStore
+    let updater: Updater
     @State private var isCustom: Bool
+    @State private var updatesAutomatically: Bool
 
     private static let presets = [1, 5]
 
-    init(preferences: Preferences, calendar: CalendarStore) {
+    init(preferences: Preferences, calendar: CalendarStore, updater: Updater) {
         self.preferences = preferences
         self.calendar = calendar
+        self.updater = updater
+        _updatesAutomatically = State(initialValue: updater.isAutomatic)
         _isCustom = State(initialValue: !Self.presets.contains(preferences.leadMinutes))
     }
 
@@ -52,6 +56,11 @@ struct SettingsView: View {
                 }
                 .pickerStyle(.segmented)
                 Toggle("Open at login", isOn: $preferences.opensAtLogin)
+                Toggle(isOn: $updatesAutomatically) {
+                    Text("Update automatically")
+                    Text("Version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")")
+                }
+                .onChange(of: updatesAutomatically) { updater.isAutomatic = updatesAutomatically }
             }
         }
         .formStyle(.grouped)
