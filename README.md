@@ -1,7 +1,7 @@
 # Jumpscare
 
 A Mac menu bar app that fills every display with a black and white splash before a
-meeting starts. Join, snooze for a minute, or dismiss it. Return joins, Esc dismisses.
+meeting starts, with the countdown in red. Join, snooze for a minute, or dismiss it. Return joins, Esc dismisses.
 
 It reads the Mac's own Calendar app, so add your account in System Settings → Internet
 Accounts and turn Calendars on. In the app's settings, choose how many minutes before a

@@ -2,7 +2,7 @@
 
 **Goal**: "my own simple version" of In Your Face, "a pure mac app": a splash screen
 1 minute before a meeting, "adjustable to 1 minute 5 minute or custom".
-**Look**: "much more simple mac like, black and white".
+**Look**: "much more simple mac like, black and white", with a "#f00 red accent".
 **Bar**: smallest working version, for one person on one Mac.
 
 ## Decisions
@@ -36,8 +36,8 @@
   Adds 2 docs · 2 files · easy to undo
 - **D13. The splash is black and white, modern and quiet.** White text on black in dark
   mode, black on white in light mode, at 85% over the blurred desktop. Left aligned,
-  regular weight, system font, pill buttons, no accent color. It fades in and out in a
-  quarter of a second, and the text rises slightly unless Reduce Motion is on. It shows
+  regular weight, system font, pill buttons. The countdown is #f00 red, the only color.
+  It fades in and out in a quarter of a second, and the text rises slightly unless Reduce Motion is on. It shows
   the title, the start time with a countdown, and the buttons, nothing else. The menu and
   settings are standard macOS controls.
   No extra scope · 2 files · easy to undo
@@ -46,7 +46,7 @@
 
 - With a lead of 1, 5 and 3 minutes, a test event's splash appears at that time.
 - It covers both displays, and appears over another app in full screen.
-- The splash adds no color of its own, and follows light and dark mode.
+- The only color the splash adds is the red countdown, and it follows light and dark mode.
 - Join opens the event's Meet, Zoom or Teams link. Without a link there is no Join.
 - Snooze brings the splash back after 1 minute. Dismiss keeps it away.
 - Return pressed in the first second does nothing.
@@ -74,6 +74,6 @@ splash, and one from an event's text to its meeting link.
 - **Lead times per meeting**: one setting covers the request. Revisit when some
   meetings need more preparation.
 - **Hiding during screen sharing**: revisit when a title shows to the wrong people.
-- **Themes and colors**: the look is black and white. Revisit when you want to choose.
+- **Themes and colors**: the look is black and white with one red. Revisit when you want to choose.
 
 **Milestones**: none, this ships in one step.
