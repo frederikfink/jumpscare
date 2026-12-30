@@ -4,15 +4,16 @@ struct SplashView: View {
     let splash: Splash
     let act: (SplashAction) -> Void
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hasAppeared = false
 
     var body: some View {
-        VStack(spacing: 56) {
+        VStack(alignment: .leading, spacing: 48) {
             if splash.meetings.count == 1 {
-                VStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 14) {
                     title(splash.meetings[0], size: 72)
                     time(size: 28)
                 }
-                .multilineTextAlignment(.center)
             } else {
                 VStack(alignment: .leading, spacing: 32) {
                     ForEach(splash.meetings) { meeting in
@@ -35,16 +36,19 @@ struct SplashView: View {
             }
         }
         .buttonStyle(SplashButtonStyle(isProminent: false))
-        .padding(80)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(colorScheme == .dark ? Color.black : .white)
+        .offset(y: hasAppeared || reduceMotion ? 0 : 16)
+        .onAppear { withAnimation(.smooth(duration: 0.45)) { hasAppeared = true } }
+        .padding(120)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .background((colorScheme == .dark ? Color.black : .white).opacity(0.85))
         .foregroundStyle(colorScheme == .dark ? Color.white : .black)
         .ignoresSafeArea()
     }
 
     private func title(_ meeting: Meeting, size: CGFloat) -> some View {
         Text(meeting.title)
-            .font(.system(size: size, weight: .semibold))
+            .font(.system(size: size))
+            .tracking(-size / 60)
             .lineLimit(2)
             .minimumScaleFactor(0.5)
     }
@@ -84,11 +88,11 @@ private struct SplashButtonStyle: ButtonStyle {
         let ink = colorScheme == .dark ? Color.white : .black
         let paper = colorScheme == .dark ? Color.black : .white
         configuration.label
-            .font(.system(size: 20, weight: .medium))
+            .font(.system(size: 20))
             .foregroundStyle(isProminent ? paper : ink)
             .padding(.horizontal, 26)
             .padding(.vertical, 11)
-            .background(ink.opacity(isProminent ? 1 : 0.14), in: .rect(cornerRadius: 10))
+            .background(ink.opacity(isProminent ? 1 : 0.14), in: .capsule)
             .opacity(configuration.isPressed ? 0.6 : 1)
     }
 }

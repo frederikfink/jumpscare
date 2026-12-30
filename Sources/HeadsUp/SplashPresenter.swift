@@ -26,8 +26,15 @@ enum SplashAction: Sendable { case join(URL), snooze, dismiss }
         if splash?.start != self.splash?.start {
             appearedAt = ProcessInfo.processInfo.systemUptime
         }
+        let wasShowing = self.splash != nil
         self.splash = splash
-        rebuild()
+        if splash == nil {
+            panels.forEach { $0.fadeOut() }
+            panels = []
+        } else {
+            rebuild()
+            if !wasShowing { panels.forEach { $0.fadeIn() } }
+        }
     }
 
     private func rebuild() {
@@ -72,8 +79,36 @@ private final class SplashPanel: NSPanel {
         hidesOnDeactivate = false
         isReleasedWhenClosed = false
         animationBehavior = .none
-        contentView = FirstClickHostingView(rootView: view)
+        isOpaque = false
+        backgroundColor = .clear
+        let blur = NSVisualEffectView()
+        blur.material = .fullScreenUI
+        blur.state = .active
+        contentView = blur
+        let content = FirstClickHostingView(rootView: view)
+        content.frame = blur.bounds
+        content.autoresizingMask = [.width, .height]
+        blur.addSubview(content)
         setFrame(screen.frame, display: true)
+    }
+
+    func fadeIn() {
+        alphaValue = 0
+        fade(to: 1)
+    }
+
+    func fadeOut() {
+        ignoresMouseEvents = true
+        fade(to: 0) { [self] in close() }
+    }
+
+    private func fade(to alpha: CGFloat, then completion: @escaping @MainActor @Sendable () -> Void = {}) {
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0.25
+            animator().alphaValue = alpha
+        } completionHandler: {
+            MainActor.assumeIsolated { completion() }
+        }
     }
 
     override var canBecomeKey: Bool { true }
