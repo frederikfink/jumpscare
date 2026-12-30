@@ -58,10 +58,7 @@ jobs:
       - run: dotnet run --project windows/EndToEnd -- -showliveoutput
         env:
           SCREENSHOTS: ${{ github.workspace }}/screenshots
-          SETUP: setups/release.exe
-          OLD_SETUP: setups/1.0.exe
-          NEW_SETUP: setups/1.1.exe
-          NEW_FEED: setups/1.1.txt
+          SETUPS: ${{ github.workspace }}/setups
       - if: always()
         uses: actions/upload-artifact@v7
         with:
