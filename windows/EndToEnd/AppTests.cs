@@ -10,7 +10,7 @@ public sealed class ReleaseInstall : IAsyncLifetime
 {
     public InstalledApp App { get; } = new();
 
-    public async ValueTask InitializeAsync() => await InstalledApp.Install(InstalledApp.SetupFile("SETUP"));
+    public async ValueTask InitializeAsync() => await InstalledApp.Install(InstalledApp.SetupFile("release.exe"));
 
     public ValueTask DisposeAsync()
     {
@@ -249,7 +249,7 @@ public sealed class AppTests(ReleaseInstall install) : IClassFixture<ReleaseInst
         Assert.False(File.Exists(InstalledApp.Program));
         Assert.False(Directory.Exists(InstalledApp.Roaming));
         Assert.Null(Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\Jumpscare"));
-        await InstalledApp.Install(InstalledApp.SetupFile("SETUP"));
+        await InstalledApp.Install(InstalledApp.SetupFile("release.exe"));
     }
 
     /// <summary>Covers the screen, stays on top and keeps what's typed.</summary>

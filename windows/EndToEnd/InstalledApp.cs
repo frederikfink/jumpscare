@@ -34,8 +34,9 @@ public sealed class InstalledApp : IDisposable
 
     public static Process[] Running => Process.GetProcessesByName("Jumpscare");
 
-    public static string SetupFile(string variable) =>
-        Path.GetFullPath(Environment.GetEnvironmentVariable(variable) ?? throw new InvalidOperationException($"Set {variable}"));
+    /// <summary>One of the files the workflow builds.</summary>
+    public static string SetupFile(string name) =>
+        Path.GetFullPath(name, Environment.GetEnvironmentVariable("SETUPS") ?? throw new InvalidOperationException("Set SETUPS"));
 
     public static async Task Install(string setup)
     {

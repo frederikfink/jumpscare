@@ -15,14 +15,14 @@ public sealed class UpdateTests
     public async Task UpdatesItselfButOnlyToWhatWeSigned()
     {
         using var app = new InstalledApp();
-        var feed = await File.ReadAllTextAsync(InstalledApp.SetupFile("NEW_FEED"));
-        var setup = await File.ReadAllBytesAsync(InstalledApp.SetupFile("NEW_SETUP"));
+        var feed = await File.ReadAllTextAsync(InstalledApp.SetupFile("1.1.txt"));
+        var setup = await File.ReadAllBytesAsync(InstalledApp.SetupFile("1.1.exe"));
         app.SetCalendar();
         app.Pages["/Jumpscare-Setup.exe"] = setup;
 
         // An edited feed.
         app.Pages["/windows-update.txt"] = System.Text.Encoding.UTF8.GetBytes(feed.Replace("1.1", "9.9"));
-        await InstalledApp.Install(InstalledApp.SetupFile("OLD_SETUP"));
+        await InstalledApp.Install(InstalledApp.SetupFile("1.0.exe"));
         await InstalledApp.StartFresh();
         await InstalledApp.AddCalendar();
         await Task.Delay(35_000);
