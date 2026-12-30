@@ -55,10 +55,12 @@ struct SplashView: View {
 
     private func time(size: CGFloat) -> some View {
         TimelineView(.periodic(from: splash.start, by: 1)) { context in
-            Text("\(splash.start.formatted(date: .omitted, time: .shortened)) · \(splash.countdown(at: context.date))")
+            let start = Text("\(splash.start.formatted(date: .omitted, time: .shortened)) · ")
+                .foregroundStyle((colorScheme == .dark ? Color.white : .black).opacity(0.6))
+            let countdown = Text(splash.countdown(at: context.date)).foregroundStyle(Color.accent)
+            Text("\(start)\(countdown)")
                 .font(.system(size: size))
                 .monospacedDigit()
-                .opacity(0.6)
         }
     }
 
@@ -68,6 +70,11 @@ struct SplashView: View {
                 .buttonStyle(SplashButtonStyle(isProminent: true))
         }
     }
+}
+
+private extension Color {
+    /// #f00, the splash's only color.
+    static let accent = Color(red: 1, green: 0, blue: 0)
 }
 
 extension Splash {
