@@ -13,30 +13,30 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.2</string>
+	<string>1.3</string>
 	<key>CFBundleVersion</key>
-	<string>3</string>
+	<string>4</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>15.0</string>
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>Jumpscare reads your meetings so it can show a splash before they start.</string>
+	<key>SUAllowsPackageUpdates</key>
+	<false/>
+	<key>SUAutomaticallyUpdate</key>
+	<true/>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
 	<key>SUFeedURL</key>
 	<string>https://github.com/frederikfink/jumpscare/releases/latest/download/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>uH9sSPbQ7WmxDELcnJviuk3Vr7eQSt5TfDdodlorLwc=</string>
-	<key>SURequireSignedFeed</key>
-	<true/>
 	<key>SURequireFeedBundleIdentifier</key>
 	<true/>
+	<key>SURequireSignedFeed</key>
+	<true/>
 	<key>SUVerifyUpdateBeforeExtraction</key>
-	<true/>
-	<key>SUAllowsPackageUpdates</key>
-	<false/>
-	<key>SUEnableAutomaticChecks</key>
-	<true/>
-	<key>SUAutomaticallyUpdate</key>
 	<true/>
 </dict>
 </plist>
