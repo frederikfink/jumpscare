@@ -67,6 +67,10 @@
   `~/.config/jumpscare-release`. Losing them means everyone downloads once by hand.
   Adds Sparkle, three signing scripts and one setting · 12 files · hard to undo once
   released
+- **D19. One command releases a version.** `make release` tests, builds and checks the
+  signatures, then asks before publishing, since a release installs itself for everyone. It
+  ends by comparing the public download and update feed with what was built.
+  Adds one script · 4 files · easy to undo
 
 ## Checks
 

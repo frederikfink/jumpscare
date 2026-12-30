@@ -1,4 +1,4 @@
-.PHONY: app dmg install test
+.PHONY: app dmg install release test
 
 APP := .build/Jumpscare.app
 ICON := .build/AppIcon.icns
@@ -62,6 +62,10 @@ install: app
 	rm -rf "/Applications/Jumpscare.app"
 	cp -R "$(APP)" /Applications/
 	env -i open "/Applications/Jumpscare.app" || { sleep 2; env -i open "/Applications/Jumpscare.app"; }
+
+# make release VERSION=1.4 NOTES=notes.md
+release:
+	@scripts/release.sh "$(VERSION)" "$(NOTES)"
 
 # Without Xcode, Swift doesn't look for the Testing library where Apple installs it.
 DEV := /Library/Developer/CommandLineTools/Library/Developer

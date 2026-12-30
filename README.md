@@ -63,6 +63,7 @@ which installs the updates.
 make app    # build into .build/Jumpscare.app
 make dmg    # build the download, .build/Jumpscare.dmg (needs Python 3.11 and the release keys)
 make test
+make release VERSION=1.4 NOTES=notes.md   # test, build, ask, publish and check
 ```
 
 The decisions behind it are in [docs/plan.md](docs/plan.md).
