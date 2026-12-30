@@ -1,6 +1,6 @@
 # Jumpscare
 
-A Mac menu bar app that fills your screen before a meeting starts, so you can't miss it.
+An app for Mac and Windows that fills your screen before a meeting starts, so you can't miss it.
 
 ![A splash covers the desktop a minute before a meeting, counts down in red, and Join opens the call](docs/demo.png)
 
@@ -8,13 +8,14 @@ A Mac menu bar app that fills your screen before a meeting starts, so you can't 
 - **Join** opens the Google Meet, Zoom or Teams meeting. Zoom and Teams open straight in
   their app if you have it. **Snooze** brings the splash back in a minute. **Dismiss** closes it. Return joins and Esc dismisses.
 - **You choose when it appears**: 1 minute before, 5 minutes before, or a number you pick.
-- **Shows your next meeting** in the menu bar.
+- **Shows your next meeting** in the menu bar, or on Windows when you point at its icon.
 - **Skips** all-day, cancelled and declined events, and any calendar you turn off.
 - **Updates itself**, and never while a meeting is near.
-- **Keeps your meetings on your Mac**: it reads the Calendar app and sends nothing anywhere.
-  It only goes online to ask GitHub for a newer version.
+- **Keeps your meetings to yourself**: on a Mac it reads the Calendar app, and on Windows it
+  fetches your calendar straight from Google or Microsoft. Apart from that, it only goes
+  online to ask GitHub for a newer version.
 
-## Install
+## Install on a Mac
 
 **[Download Jumpscare.dmg](https://github.com/frederikfink/jumpscare/releases/latest/download/Jumpscare.dmg)**
 for macOS 15 or later, on Apple silicon or Intel.
@@ -37,6 +38,28 @@ Applications.
 
 New events can take a few minutes to appear, because Calendar syncs on its own schedule.
 
+## Install on Windows
+
+**[Download Jumpscare-Setup.exe](https://github.com/frederikfink/jumpscare/releases/latest/download/Jumpscare-Setup.exe)**
+for Windows 10 or 11.
+
+1. Open the download. Windows warns about it the first time, because it isn't signed with a
+   paid certificate. Click **More info**, then **Run anyway**.
+2. Paste your calendar's private link in the welcome window:
+   - **Google**: open [Calendar's settings](https://calendar.google.com/calendar/r/settings) on
+     a computer, choose your calendar on the left, and copy **Secret address in iCal format**.
+   - **Outlook**: on the web, go to Settings → Calendar → Shared calendars, publish your
+     calendar with all details, and copy the **ICS** link.
+3. Turn on Open at login, and try **Show a test splash**.
+
+Anyone with that link can read your calendar, so treat it like a password. Jumpscare stores
+it encrypted for your Windows user. If it gets out, reset it in the same place. A work or
+school account can have these links turned off, and then only your admin can turn them on.
+
+Jumpscare fetches your calendar every 5 minutes, so a meeting booked at the last moment can
+be missed. Its icon sits beside the clock, perhaps behind the **^**. Updates install by
+themselves. **To uninstall**, use Settings → Apps.
+
 ## Build it yourself
 
 An app your own Mac builds isn't blocked. You need Apple's Command Line Tools
@@ -56,15 +79,19 @@ Your own build also updates itself to the next release, unless you turn that off
 
 ## Development
 
-It's a small Swift package. Its only dependency is [Sparkle](https://sparkle-project.org),
+The Mac app is a small Swift package. Its only dependency is [Sparkle](https://sparkle-project.org),
 which installs the updates.
 
 ```sh
 make app    # build into .build/Jumpscare.app
 make dmg    # build the download, .build/Jumpscare.dmg (needs Python 3.11 and the release keys)
 make test
+make windows   # build the Windows download (needs brew install dotnet makensis)
 make release VERSION=1.4 NOTES=notes.md   # test, build, ask, publish and check
 ```
+
+The Windows app is in [windows](windows), in C# with WPF. A Mac can build it and test its
+rules, and GitHub then uses the result on real Windows for every pull request.
 
 The decisions behind it are in [docs/plan.md](docs/plan.md).
 
