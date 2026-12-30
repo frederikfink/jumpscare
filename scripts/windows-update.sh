@@ -5,9 +5,9 @@ set -eu
 key="${JUMPSCARE_KEYS:-$HOME/.config/jumpscare-release}/update.key"
 url="${WINDOWS_DOWNLOAD:-https://github.com/frederikfink/jumpscare/releases/download/v$1/Jumpscare-Setup.exe}"
 hash=$(shasum -a 256 "$2" | cut -d ' ' -f 1)
-echo 'import CryptoKit; import Foundation
-let arguments = CommandLine.arguments
+json="{\"version\":\"$1\",\"url\":\"$url\",\"sha256\":\"$hash\"}"
+signature=$(echo 'import CryptoKit; import Foundation
 let key = try Curve25519.Signing.PrivateKey(
-    rawRepresentation: Data(base64Encoded: try String(contentsOfFile: arguments[1], encoding: .utf8))!)
-print(try key.signature(for: Data(arguments[2].utf8)).base64EncodedString(), arguments[2], separator: "\n", terminator: "")' |
-	swift - "$key" "{\"version\":\"$1\",\"url\":\"$url\",\"sha256\":\"$hash\"}" > "$3"
+    rawRepresentation: Data(base64Encoded: try String(contentsOfFile: CommandLine.arguments[1], encoding: .utf8))!)
+print(try key.signature(for: Data(CommandLine.arguments[2].utf8)).base64EncodedString())' | swift - "$key" "$json")
+printf '%s\n%s' "$signature" "$json" > "$3"
