@@ -72,6 +72,32 @@
   ends by comparing the public download and update feed with what was built.
   Adds one script · 4 files · easy to undo
 
+### Windows
+
+Frederik asked for "windows also" on 2026-12-30 and went to bed, so the agent made these
+choices. Everything not listed follows the decisions above.
+
+- **D20. A separate app in C# and WPF, in `windows/`.** Swift has no toolkit for Windows
+  windows, and the code to share is about 150 lines of rules. `windows/Core` holds those
+  rules with the same tests as the Mac's.
+  Adds a second app · easy to undo until released
+- **D21. Meetings come from a calendar's private iCal link.** Windows has no calendar that a
+  plain download can read, and signing in to Google needs a registered Google app. The link
+  is encrypted for the Windows user and fetched every 5 minutes. Replaces D1 there.
+  Easy to add to
+- **D22. A declined meeting is recognized by the email in Google's link.** Other links don't
+  say whose calendar it is, so there a declined meeting still shows.
+- **D23. The splash is 90% opaque without a blur.** Windows only blurs behind a window that
+  has the keyboard. Teams and Zoom show no logo on Join.
+- **D24. One icon beside the clock, no choice of eight.** SF Symbols are Apple's. The next
+  meeting shows when you point at it, since Windows has no text there.
+- **D25. The update feed is signed with the Mac's `update.key`.** The signed part holds the
+  download's hash. So there's no second key to back up. Hard to undo once released
+- **D26. An installer for one user, without administrator rights, with .NET inside.** 50 MB
+  to download, for Intel. Windows 11 on ARM runs it too.
+- **D27. One release has the files of both apps**, since installed apps look for updates in
+  the latest release.
+
 ## Checks
 
 - With a lead of 1, 5 and 3 minutes, a test event's splash appears at that time.
