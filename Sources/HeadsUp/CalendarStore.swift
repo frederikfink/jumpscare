@@ -35,7 +35,7 @@ struct CalendarInfo: Identifiable, Equatable, Sendable {
         reload()
     }
 
-    /// Upcoming timed meetings that are neither cancelled nor declined.
+    /// Timed meetings from the past day to the next two that are neither cancelled nor declined.
     func meetings(excluding calendarIDs: Set<String>) -> [Meeting] {
         // The same invitation can sit in two calendars.
         var seen: Set<Meeting.ID> = []
@@ -55,10 +55,11 @@ struct CalendarInfo: Identifiable, Equatable, Sendable {
             .map { CalendarInfo(id: $0.calendarIdentifier, title: $0.title) }
             .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
 
-        // Reaches back far enough for a splash that stays up after the start.
-        let from = Date.now - 10 * 60
+        // Reaches back a day, so a snoozed meeting is still here when its snooze ends.
+        let day: TimeInterval = 24 * 60 * 60
+        let from = Date.now - day
         let predicate = store.predicateForEvents(
-            withStart: from, end: from + 48 * 60 * 60, calendars: nil)
+            withStart: from, end: .now + 2 * day, calendars: nil)
         entries = store.events(matching: predicate)
             .filter { $0.isMeeting && $0.startDate >= from }
             .sorted { $0.startDate < $1.startDate }
