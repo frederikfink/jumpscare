@@ -10,8 +10,13 @@ struct CalendarInfo: Identifiable, Equatable, Sendable {
 @MainActor @Observable final class CalendarStore {
     private(set) var hasAccess = false
     private(set) var calendars: [CalendarInfo] = []
+    /// The online accounts the calendars come from, such as Google or iCloud.
+    private(set) var accounts: [String] = []
     private var entries: [(calendarID: String, meeting: Meeting)] = []
     @ObservationIgnored private let store = EKEventStore()
+
+    /// True until macOS has asked about calendar access, so on the first launch.
+    static var hasNeverAsked: Bool { EKEventStore.authorizationStatus(for: .event) == .notDetermined }
 
     init() {
         Task {
@@ -48,10 +53,13 @@ struct CalendarInfo: Identifiable, Equatable, Sendable {
         hasAccess = EKEventStore.authorizationStatus(for: .event) == .fullAccess
         guard hasAccess else {
             calendars = []
+            accounts = []
             entries = []
             return
         }
-        calendars = store.calendars(for: .event)
+        let found = store.calendars(for: .event)
+        accounts = Set(found.compactMap(\.source).filter(\.isOnlineAccount).map(\.title)).sorted()
+        calendars = found
             .map { CalendarInfo(id: $0.calendarIdentifier, title: $0.title) }
             .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
 
@@ -65,6 +73,10 @@ struct CalendarInfo: Identifiable, Equatable, Sendable {
             .sorted { $0.startDate < $1.startDate }
             .map { ($0.calendar.calendarIdentifier, Meeting($0)) }
     }
+}
+
+private extension EKSource {
+    var isOnlineAccount: Bool { sourceType == .calDAV || sourceType == .exchange || sourceType == .mobileMe }
 }
 
 private extension EKEvent {

@@ -35,7 +35,7 @@ struct SplashView: View {
                 Button("Dismiss") { act(.dismiss) }
             }
         }
-        .buttonStyle(SplashButtonStyle(isProminent: false))
+        .buttonStyle(PillButtonStyle(isProminent: false))
         .offset(y: hasAppeared || reduceMotion ? 0 : 16)
         .onAppear { withAnimation(.smooth(duration: 0.45)) { hasAppeared = true } }
         .padding(120)
@@ -67,7 +67,7 @@ struct SplashView: View {
     @ViewBuilder private func joinButton(_ meeting: Meeting) -> some View {
         if let link = meeting.link {
             Button("Join") { act(.join(link)) }
-                .buttonStyle(SplashButtonStyle(isProminent: true))
+                .buttonStyle(PillButtonStyle(isProminent: true))
         }
     }
 }
@@ -87,18 +87,19 @@ extension Splash {
 }
 
 /// The system's button styles bring in the accent color.
-private struct SplashButtonStyle: ButtonStyle {
+struct PillButtonStyle: ButtonStyle {
     let isProminent: Bool
+    var textSize: CGFloat = 20
     @Environment(\.colorScheme) private var colorScheme
 
     func makeBody(configuration: Configuration) -> some View {
         let ink = colorScheme == .dark ? Color.white : .black
         let paper = colorScheme == .dark ? Color.black : .white
         configuration.label
-            .font(.system(size: 20))
+            .font(.system(size: textSize))
             .foregroundStyle(isProminent ? paper : ink)
-            .padding(.horizontal, 26)
-            .padding(.vertical, 11)
+            .padding(.horizontal, textSize * 1.3)
+            .padding(.vertical, textSize * 0.55)
             .background(ink.opacity(isProminent ? 1 : 0.14), in: .capsule)
             .opacity(configuration.isPressed ? 0.6 : 1)
     }

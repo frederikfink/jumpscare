@@ -14,7 +14,6 @@ import AppKit
     init(calendar: CalendarStore, preferences: Preferences) {
         self.calendar = calendar
         self.preferences = preferences
-        Task { await calendar.requestAccess() }
         Task {
             while true {
                 presentWhatIsDue()

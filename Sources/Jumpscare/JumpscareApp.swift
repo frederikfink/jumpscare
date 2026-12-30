@@ -16,12 +16,19 @@ import SwiftUI
     var body: some Scene {
         MenuBarExtra {
             MenuView(
-                today: today, hasAccess: calendar.hasAccess, opensAtLogin: preferences.opensAtLogin,
+                today: today, calendar: calendar, opensAtLogin: preferences.opensAtLogin,
                 preferences: preferences, scheduler: scheduler)
         } label: {
             preferences.menuBarIcon.image(isFilled: preferences.isMenuBarIconFilled)
             if let next = today.first { Text(next.time) }
         }
+        Window("Welcome to Jumpscare", id: "welcome") {
+            WelcomeView(calendar: calendar, preferences: preferences, showTestSplash: scheduler.showTestSplash)
+        }
+        .windowStyle(.hiddenTitleBar)
+        .windowResizability(.contentSize)
+        .restorationBehavior(.disabled)
+        .defaultLaunchBehavior(CalendarStore.hasNeverAsked ? .presented : .suppressed)
         Settings { SettingsView(preferences: preferences, calendar: calendar) }
     }
 
@@ -33,7 +40,7 @@ import SwiftUI
 
 private struct MenuView: View {
     let today: [Meeting]
-    let hasAccess: Bool
+    let calendar: CalendarStore
     /// Read by the app, which redraws every minute, so a change in System Settings shows here.
     let opensAtLogin: Bool
     let preferences: Preferences
@@ -41,13 +48,16 @@ private struct MenuView: View {
     @Environment(\.openSettings) private var openSettings
 
     var body: some View {
-        if hasAccess {
+        if calendar.hasAccess {
             Section("Today") {
                 if today.isEmpty { Text("No more meetings") }
                 ForEach(today) { Text("\($0.time)  \($0.title)") }
             }
+            if calendar.accounts.isEmpty {
+                Section("No calendar account connected") { AddAccountButton() }
+            }
         } else {
-            CalendarAccessButton()
+            CalendarAccessButton(calendar: calendar)
         }
         if !opensAtLogin {
             Section("Won't open after a restart") {

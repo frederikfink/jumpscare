@@ -33,8 +33,9 @@ struct SettingsView: View {
             Section("Calendars") {
                 if calendar.hasAccess {
                     ForEach(calendar.calendars) { Toggle($0.title, isOn: isIncluded($0.id)) }
+                    AddAccountButton()
                 } else {
-                    CalendarAccessButton()
+                    CalendarAccessButton(calendar: calendar)
                 }
             }
             Section {
@@ -85,16 +86,6 @@ struct SettingsView: View {
             } else {
                 preferences.excludedCalendars.insert(id)
             }
-        }
-    }
-}
-
-struct CalendarAccessButton: View {
-    @Environment(\.openURL) private var openURL
-
-    var body: some View {
-        Button("Allow calendar access…") {
-            openURL(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars")!)
         }
     }
 }

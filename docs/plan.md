@@ -49,6 +49,11 @@
 - **D15. The app icon is a flinch: uneven white lines bursting from a #f00 dot, on
   black.** A script draws it during the build.
   Adds a drawing script · 3 files · easy to undo
+- **D16. A welcome window on the first launch: allow calendar access, connect an account,
+  open at login, try a test splash.** It counts as the first launch until macOS has asked
+  about calendar access, so nothing is stored. Signing in to Google goes through the Mac's
+  Internet Accounts, so there's no Google app to register.
+  Adds one window and an account button in the settings and menu · 6 files · easy to undo
 
 ## Checks
 

@@ -21,12 +21,12 @@ for macOS 15 or later, on Apple silicon or Intel.
 2. Open Jumpscare. macOS blocks it the first time, because it isn't registered with Apple,
    which costs $99 a year. Close that message.
 3. Go to System Settings → Privacy & Security, scroll down and click **Open Anyway**.
-4. Allow calendar access when macOS asks.
-5. Click Jumpscare in the menu bar and choose **Turn on Open at login**, so it's there after
-   a restart. **Show a test splash** shows you what to expect.
+4. Follow the welcome window: allow calendar access, add your Google account and turn on
+   Open at login. **Show a test splash** shows you what to expect.
 
-**No meetings?** Jumpscare reads the Mac's own Calendar app. Add your Google, Microsoft or
-iCloud account in System Settings → Internet Accounts and turn on Calendars.
+Your Mac does the signing in, so Jumpscare never sees your password. Microsoft and iCloud
+calendars work too. To add another account later, choose **Add Google account…** in
+Jumpscare's settings, or go to System Settings → Internet Accounts, and turn on Calendars.
 
 **To update**, download it again and replace the one in Applications. macOS will ask you to
 allow it again. **To uninstall**, quit Jumpscare and delete it from Applications.
