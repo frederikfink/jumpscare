@@ -1,4 +1,4 @@
-.PHONY: app install test
+.PHONY: app dmg install test
 
 APP := .build/Jumpscare.app
 ICON := .build/AppIcon.icns
@@ -6,15 +6,35 @@ ID := local.jumpscare
 
 # A fixed requirement instead of the default one, which changes with every build and
 # would make macOS ask for calendar access again.
-app: $(ICON)
-	swift build -c release
+REQUIREMENTS := --requirements '=designated => identifier "$(ID)"'
+
+# Puts the app together from the program given.
+define bundle
 	rm -rf "$(APP)"
 	mkdir -p "$(APP)/Contents/MacOS" "$(APP)/Contents/Resources"
 	cp Info.plist "$(APP)/Contents/Info.plist"
 	cp $(ICON) "$(APP)/Contents/Resources/AppIcon.icns"
-	cp .build/release/Jumpscare "$(APP)/Contents/MacOS/Jumpscare"
-	codesign --force --sign - --identifier $(ID) \
-		--requirements '=designated => identifier "$(ID)"' "$(APP)"
+	cp $(1) "$(APP)/Contents/MacOS/Jumpscare"
+	codesign --force --sign - --identifier $(ID) $(REQUIREMENTS) "$(APP)"
+endef
+
+app: $(ICON)
+	swift build -c release
+	$(call bundle,.build/release/Jumpscare)
+
+# The download, for both Apple and Intel chips. Without the fixed requirement, since on
+# someone else's Mac another app could claim it and use their calendar access.
+dmg: REQUIREMENTS :=
+dmg: $(ICON)
+	swift build -c release --triple arm64-apple-macosx --scratch-path .build/apple
+	swift build -c release --triple x86_64-apple-macosx --scratch-path .build/intel
+	lipo -create -output .build/universal .build/apple/release/Jumpscare .build/intel/release/Jumpscare
+	$(call bundle,.build/universal)
+	rm -rf .build/dmg
+	mkdir .build/dmg
+	cp -R "$(APP)" .build/dmg/
+	ln -s /Applications .build/dmg/Applications
+	hdiutil create -volname Jumpscare -srcfolder .build/dmg -format UDZO -ov .build/Jumpscare.dmg
 
 $(ICON): scripts/icon.swift
 	rm -rf .build/AppIcon.iconset
