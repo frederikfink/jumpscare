@@ -10,10 +10,10 @@ public class CalendarFeedTests
     private static readonly Uri GoogleLink =
         new("https://calendar.google.com/calendar/ical/sam%40example.com/private-0123/basic.ics");
 
-    private static CalendarFeed Parse(string events, Uri? link = null) =>
+    private static CalendarFeed Parse(string events, Uri? link = null, DateTimeOffset? now = null) =>
         CalendarFeed.Parse(
             $"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Test//EN\r\nX-WR-CALNAME:Work\r\n{Lines(events)}END:VCALENDAR\r\n",
-            link ?? GoogleLink, Now);
+            link ?? GoogleLink, now ?? Now);
 
     private static string Event(string lines) => $"BEGIN:VEVENT\n{lines}\nEND:VEVENT\n";
 
@@ -62,6 +62,14 @@ public class CalendarFeedTests
             UID:a
             SUMMARY:Standup
             """))));
+
+    [Theory]
+    [InlineData("DTSTART;TZID=Europe/Copenhagen:20260701T100000", "99991231T235959Z")]
+    [InlineData("DTSTART:20260701T090000Z", "99991231T235959Z")]
+    [InlineData("DTSTART:20260701T090000Z", "99991231")]
+    public void ReadsASeriesThatEndsInTheYear9999(string start, string until) =>
+        Assert.Equal(["Standup 12 09:00", "Standup 13 09:00", "Standup 14 09:00"], Starts(Parse(
+            Event($"{start}\nRRULE:FREQ=DAILY;UNTIL={until}\nUID:a\nSUMMARY:Standup"))));
 
     [Fact]
     public void ReadsOutlooksWindowsTimeZones() =>
@@ -162,57 +170,62 @@ public class CalendarFeedTests
     public void ReadsOutlooksNameForUtc(string zone) =>
         Assert.Equal(["Planning 13 09:00"], Starts(Parse(Event($"DTSTART;{zone}:20270113T090000\nUID:a\nSUMMARY:Planning"))));
 
-    [Theory]
-    [InlineData("20270113T100000", "13 09:00")] // Winter: an hour ahead of UTC.
-    [InlineData("20260701T100000\nRRULE:FREQ=DAILY;UNTIL=20270113T120000Z", "12 09:00", "13 09:00")]
-    public void ReadsAZoneOnlyTheFileKnows(string start, params string[] expected) =>
-        Assert.Equal(expected.Select(time => $"Planning {time}"), Starts(Parse("""
-            BEGIN:VTIMEZONE
-            TZID:Customized Time Zone
-            BEGIN:STANDARD
-            DTSTART:16010101T030000
-            TZOFFSETFROM:+0200
-            TZOFFSETTO:+0100
-            RRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=10
-            END:STANDARD
-            BEGIN:DAYLIGHT
-            DTSTART:16010101T020000
-            TZOFFSETFROM:+0100
-            TZOFFSETTO:+0200
-            RRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=3
-            END:DAYLIGHT
-            END:VTIMEZONE
+    /// <summary>Copenhagen's rules under a name of its own, as Outlook writes them.</summary>
+    private const string OwnZone = """
+        BEGIN:VTIMEZONE
+        TZID:Customized Time Zone
+        BEGIN:STANDARD
+        DTSTART:16010101T030000
+        TZOFFSETFROM:+0200
+        TZOFFSETTO:+0100
+        RRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=10
+        END:STANDARD
+        BEGIN:DAYLIGHT
+        DTSTART:16010101T020000
+        TZOFFSETFROM:+0100
+        TZOFFSETTO:+0200
+        RRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=3
+        END:DAYLIGHT
+        END:VTIMEZONE
 
-            """ + Event($"DTSTART;TZID=Customized Time Zone:{start}\nUID:a\nSUMMARY:Planning"))));
+        """;
+
+    private const string OwnStandup = "DTSTART;TZID=Customized Time Zone:20260701T100000\nUID:a\nSUMMARY:Standup\n";
+
+    [Theory]
+    [InlineData("RRULE:FREQ=DAILY", "12 09:00", "13 09:00", "14 09:00")]
+    // The end is the very start of the last one.
+    [InlineData("RRULE:FREQ=DAILY;UNTIL=20270113T090000Z", "12 09:00", "13 09:00")]
+    [InlineData("RRULE:FREQ=DAILY;UNTIL=99991231T235959Z", "12 09:00", "13 09:00", "14 09:00")]
+    [InlineData("RRULE:FREQ=DAILY\nEXDATE:20270113T090000Z", "12 09:00", "14 09:00")]
+    [InlineData("RRULE:FREQ=DAILY\nEXDATE;TZID=Customized Time Zone:20270113T100000", "12 09:00", "14 09:00")]
+    public void ReadsAZoneOnlyTheFileKnows(string rule, params string[] expected) =>
+        Assert.Equal(expected.Select(time => $"Standup {time}"), Starts(Parse(OwnZone + Event(OwnStandup + rule))));
+
+    [Theory]
+    [InlineData("RECURRENCE-ID:20270113T090000Z\nDTSTART:20270113T110000Z")]
+    [InlineData("RECURRENCE-ID;TZID=Customized Time Zone:20270113T100000\nDTSTART;TZID=America/New_York:20270113T060000")]
+    public void FollowsAMoveOutOfAZoneOnlyTheFileKnows(string moved) =>
+        Assert.Equal(["Standup 12 09:00", "Standup 13 11:00", "Standup 14 09:00"], Starts(Parse(
+            OwnZone + Event(OwnStandup + "RRULE:FREQ=DAILY") + Event($"{moved}\nUID:a\nSUMMARY:Standup"))));
 
     [Fact]
-    public void UsesSummerTimeFromTheFile()
+    public void FollowsSummerTimeInAZoneOnlyTheFileKnows() =>
+        Assert.Equal(["Standup 06 08:00", "Standup 07 08:00", "Standup 08 08:00"], Starts(Parse(
+            OwnZone + Event(OwnStandup + "RRULE:FREQ=DAILY"), now: new DateTimeOffset(2027, 7, 7, 0, 0, 0, TimeSpan.Zero).AddHours(8))));
+
+    /// <summary>Or a dismissed splash would come back at the next refresh.</summary>
+    [Fact]
+    public void AnEventWithoutAnIdStaysTheSame()
     {
-        var file = new CalendarFile(Lines("""
-            BEGIN:VCALENDAR
-            BEGIN:VTIMEZONE
-            TZID:Mine
-            BEGIN:STANDARD
-            DTSTART:16010101T030000
-            TZOFFSETTO:+0100
-            RRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=10
-            END:STANDARD
-            BEGIN:DAYLIGHT
-            DTSTART:16010101T020000
-            TZOFFSETTO:+0200
-            RRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=3
-            END:DAYLIGHT
-            END:VTIMEZONE
-            END:VCALENDAR
-            """));
-        Assert.Equal(TimeSpan.FromHours(2), file.ToInstant(new DateTime(2027, 7, 1, 10, 0, 0), "Mine")?.Offset);
-        Assert.Equal(TimeSpan.FromHours(1), file.ToInstant(new DateTime(2027, 12, 1, 10, 0, 0), "Mine")?.Offset);
+        var text = Event("DTSTART:20270113T090000Z\nSUMMARY:Planning");
+        Assert.Equal(Assert.Single(Parse(text).Meetings).Id, Assert.Single(Parse(text).Meetings).Id);
     }
 
     [Fact]
     public void TrustsTheFileOverOldRules() =>
         // As if Copenhagen stayed on summer time, like Vancouver has since 2026.
-        Assert.Equal(["Planning 13 08:00"], Starts(Parse("""
+        Assert.Equal(["Planning 12 08:00", "Planning 13 08:00"], Starts(Parse("""
             BEGIN:VTIMEZONE
             TZID:Europe/Copenhagen
             BEGIN:STANDARD
@@ -220,6 +233,27 @@ public class CalendarFeedTests
             TZOFFSETTO:+0200
             DTSTART:19700101T000000
             END:STANDARD
+            END:VTIMEZONE
+
+            """ + Event("DTSTART;TZID=Europe/Copenhagen:20270112T100000\nRRULE:FREQ=DAILY;UNTIL=20270113T080000Z\nUID:a\nSUMMARY:Planning"))));
+
+    [Fact]
+    public void DoesNotTrustRulesThatStoppedYearsAgo() =>
+        Assert.Equal(["Planning 13 09:00"], Starts(Parse("""
+            BEGIN:VTIMEZONE
+            TZID:Europe/Copenhagen
+            BEGIN:STANDARD
+            DTSTART:20181028T030000
+            TZOFFSETFROM:+0200
+            TZOFFSETTO:+0100
+            RDATE:20191027T030000
+            END:STANDARD
+            BEGIN:DAYLIGHT
+            DTSTART:20190331T020000
+            TZOFFSETFROM:+0100
+            TZOFFSETTO:+0200
+            RDATE:20200329T020000
+            END:DAYLIGHT
             END:VTIMEZONE
 
             """ + Event("DTSTART;TZID=Europe/Copenhagen:20270113T100000\nUID:a\nSUMMARY:Planning"))));
@@ -247,6 +281,7 @@ public class CalendarFeedTests
     [InlineData("DTSTART;TZID=Nowhere/Special:20150113T090000\nRRULE:FREQ=WEEKLY", true)]
     [InlineData("SUMMARY:No start", true)]
     [InlineData("DTSTART;TZID=Nowhere/Special:20150113T090000", false)]
+    [InlineData("DTSTART:20190101\nRRULE:", false)]
     [InlineData("DTSTART;TZID=Nowhere/Special:20150113T090000\nRRULE:FREQ=WEEKLY;UNTIL=20160101T000000Z", false)]
     public void WarnsOnlyAboutAMeetingItCouldMiss(string lines, bool isReported) =>
         Assert.Equal(isReported, Parse(Event($"{lines}\nUID:a")).Unreadable.Count == 1);
