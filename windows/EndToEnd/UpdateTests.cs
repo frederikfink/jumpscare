@@ -11,7 +11,7 @@ public sealed class UpdateTests
 {
     private static string? InstalledVersion => FileVersionInfo.GetVersionInfo(InstalledApp.Program).ProductVersion;
 
-    [Fact]
+    [Fact(Timeout = 300_000)]
     public async Task UpdatesItselfButOnlyToWhatWeSigned()
     {
         using var app = new InstalledApp();

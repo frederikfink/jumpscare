@@ -56,6 +56,8 @@ public sealed class InstalledApp : IDisposable
     {
         await Quit();
         if (Directory.Exists(Roaming)) Directory.Delete(Roaming, recursive: true);
+        using (var run = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", writable: true))
+            run?.DeleteValue("Jumpscare", throwOnMissingValue: false);
         Registry.SetValue(Themes, "AppsUseLightTheme", isDark ? 0 : 1);
         Registry.SetValue(Themes, "SystemUsesLightTheme", isDark ? 0 : 1);
         Process.Start(Program).Dispose();
@@ -73,7 +75,7 @@ public sealed class InstalledApp : IDisposable
     public static async Task AddCalendar()
     {
         var welcome = await Desktop.WaitFor("welcome window", () => Desktop.Window("Welcome to Jumpscare"));
-        welcome.Type("Link", CalendarLink);
+        await welcome.Type("Link", CalendarLink);
         welcome.Press("AddButton");
         await Desktop.WaitUntil("added calendar", () => welcome.Texts().Contains("Added: Work"));
         welcome.Press("DoneButton");

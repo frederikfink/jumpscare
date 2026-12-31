@@ -53,8 +53,11 @@ internal static partial class Desktop
         else ((SelectionItemPattern)element.GetCurrentPattern(SelectionItemPattern.Pattern)).Select();
     }
 
-    public static void Type(this AutomationElement parent, string name, string text) =>
-        ((ValuePattern)parent.Find(name)!.GetCurrentPattern(ValuePattern.Pattern)).SetValue(text);
+    public static async Task Type(this AutomationElement parent, string name, string text)
+    {
+        var box = await WaitFor(name, () => parent.Find(name), 5);
+        ((ValuePattern)box.GetCurrentPattern(ValuePattern.Pattern)).SetValue(text);
+    }
 
     /// <summary>A real click with the pointer, in the middle of an element.</summary>
     public static void Click(this AutomationElement element)
