@@ -1,5 +1,6 @@
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Text;
 using System.Windows.Threading;
 
 namespace Jumpscare;
@@ -9,6 +10,8 @@ public sealed class CalendarStore
 {
     private const int LargestCalendar = 64 * 1024 * 1024;
     private static readonly TimeSpan RefreshEvery = TimeSpan.FromMinutes(5);
+    /// <summary>Right after login or sleep, the network often isn't there yet.</summary>
+    private static readonly TimeSpan RetryEvery = TimeSpan.FromSeconds(30);
 
     private readonly HttpClient client = new(new SocketsHttpHandler
     {
@@ -23,14 +26,15 @@ public sealed class CalendarStore
     private readonly Preferences preferences;
     private readonly Dictionary<Uri, CalendarFeed> feeds = [];
     private readonly Dictionary<Uri, string> problems = [];
+    private readonly DispatcherTimer timer = new() { Interval = RefreshEvery };
     private bool isRefreshing;
+    private bool isOffline;
 
     public event Action? Changed;
 
     public CalendarStore(Preferences preferences)
     {
         this.preferences = preferences;
-        var timer = new DispatcherTimer { Interval = RefreshEvery };
         timer.Tick += async (_, _) => await Refresh();
         timer.Start();
         _ = Refresh();
@@ -70,6 +74,7 @@ public sealed class CalendarStore
     {
         if (isRefreshing) return;
         isRefreshing = true;
+        isOffline = false;
         try
         {
             await Task.WhenAll(preferences.Calendars.Select(calendar => Refresh(calendar.Link)));
@@ -77,6 +82,7 @@ public sealed class CalendarStore
         finally
         {
             isRefreshing = false;
+            timer.Interval = isOffline ? RetryEvery : RefreshEvery;
         }
         Changed?.Invoke();
     }
@@ -86,7 +92,8 @@ public sealed class CalendarStore
     {
         try
         {
-            var text = await client.GetStringAsync(link);
+            // Calendars are UTF-8, whatever the website says.
+            var text = Encoding.UTF8.GetString(await client.GetByteArrayAsync(link));
             feeds[link] = await Task.Run(() => CalendarFeed.Parse(text, link, DateTimeOffset.Now));
             problems.Remove(link);
         }
@@ -102,7 +109,13 @@ public sealed class CalendarStore
         }
         catch (Exception error) when (error is HttpRequestException or OperationCanceledException)
         {
+            isOffline = true;
             problems[link] = "Can't reach the calendar. Check your internet connection.";
+        }
+        catch (Exception)
+        {
+            // Whatever a website sends, it must not close the app before the next meeting.
+            problems[link] = "The calendar can't be read.";
         }
     }
 }

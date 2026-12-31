@@ -46,7 +46,11 @@ public sealed class Updater
     /// <summary>Someone asked, so this always answers.</summary>
     public async Task CheckNow()
     {
-        if (isBusy) return;
+        if (isBusy)
+        {
+            Say("Jumpscare is already looking for an update. Try again in a minute.", MessageBoxButton.OK);
+            return;
+        }
         isBusy = true;
         try
         {
