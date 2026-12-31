@@ -9,9 +9,9 @@ internal sealed partial class EventText
 {
     public List<string> Lines { get; } = [];
 
-    /// <summary>The zone it starts in, or null.</summary>
+    /// <summary>The zone it starts in, or null if it doesn't name one.</summary>
     public string? Zone => Lines.Find(line => line.StartsWith("DTSTART", StringComparison.OrdinalIgnoreCase)) is { } start
-        ? CalendarFile.ZoneOf(start)
+        ? CalendarFile.ZoneOf(start) ?? (start.EndsWith('Z') ? "UTC" : null)
         : null;
 
     public bool Repeats => Value("RRULE") is not null || Value("RDATE") is not null;

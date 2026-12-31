@@ -41,7 +41,7 @@ internal sealed partial class CalendarFile
             else if (Is(line, "END:VTIMEZONE")) zone = null;
             else if (zone is not null && line.StartsWith("TZID", StringComparison.OrdinalIgnoreCase))
                 zones[line[(line.IndexOf(':') + 1)..].Trim('"')] = zone;
-            else zone?.Add(line);
+            else zone?.Add(FarEnd().Replace(line, "2200"));
         }
 
         EventText? current = null;
@@ -70,11 +70,11 @@ internal sealed partial class CalendarFile
     /// change theirs and the library then has old ones. But some files list the changes one
     /// by one and stop years ago, and then the library knows better.
     /// </summary>
-    public bool HasRules(string? zone, int year)
+    private bool HasRules(string zone, int year)
     {
-        if (zone is null || !zones.ContainsKey(zone)) return false;
+        if (!zones.ContainsKey(zone)) return false;
         var known = Changes(zone, year);
-        return known.Count > 0 && (known.Count == 1 || known[^1].Local.Year >= year - 1 || !IsKnown(zone));
+        return known.Count > 0 && (known.Count == 1 || known[^1].Local.Year >= year || !IsKnown(zone));
     }
 
     /// <summary>The moment of a local time.</summary>
@@ -131,9 +131,13 @@ internal sealed partial class CalendarFile
         if ((!isUtc && (ownZone is null || ownZone == zone))
             || !DateTime.TryParseExact(text, TimeFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var time)) return text;
         var utc = isUtc ? time : ToInstant(time, ownZone!).UtcDateTime;
-        var offset = Changes(zone, utc.Year).LastOrDefault(change => change.Utc <= utc)?.Offset ?? TimeSpan.Zero;
-        return (utc + offset).ToString(TimeFormat, CultureInfo.InvariantCulture);
+        return ToLocal(utc, zone).ToString(TimeFormat, CultureInfo.InvariantCulture);
     }
+
+    private DateTime ToLocal(DateTime utc, string zone) =>
+        HasRules(zone, utc.Year) && Changes(zone, utc.Year).LastOrDefault(change => change.Utc <= utc) is { } change ? utc + change.Offset
+        : IsKnown(zone) ? new CalDateTime(utc, "UTC").ToTimeZone(zone).Value
+        : throw new FormatException($"Nobody knows the zone {zone}.");
 
     /// <summary>The zone a line names, or null.</summary>
     public static string? ZoneOf(string line)

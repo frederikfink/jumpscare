@@ -50,9 +50,9 @@ public sealed record CalendarFeed(string? Name, IReadOnlyList<Meeting> Meetings,
     private static List<Meeting> Expand(
         CalendarFile file, string id, List<EventText> series, string? owner, DateTimeOffset from, DateTimeOffset to)
     {
-        // Moved occurrences are events of their own, which can be in another zone.
+        // Moved occurrences are events of their own, which can be in another zone. A time
+        // without one means that time wherever you are.
         var zone = (series.Find(calendarEvent => calendarEvent.Repeats) ?? series[0]).Zone;
-        if (!file.HasRules(zone, to.Year)) zone = null;
         var calendar = EventText.Load(zone is null ? series : series.Select(calendarEvent => file.OnClockOf(zone, calendarEvent)));
         if (calendar.Events.Count != series.Count || calendar.Events.Any(calendarEvent => calendarEvent.Start is null))
             throw new FormatException("An event doesn't say when it starts.");
@@ -61,18 +61,15 @@ public sealed record CalendarFeed(string? Name, IReadOnlyList<Meeting> Meetings,
             .GetOccurrences<CalendarEvent>(new CalDateTime(from.UtcDateTime.AddDays(-1), "UTC"))
             .Select(occurrence => (
                 Event: (CalendarEvent)occurrence.Source,
-                Start: ToInstant(occurrence.Period.StartTime, file, zone),
+                Start: occurrence.Period.StartTime is { HasTime: true } start && (zone ?? start.TzId) is { } known
+                    ? file.ToInstant(start.Value, known)
+                    : new DateTimeOffset(DateTime.SpecifyKind(occurrence.Period.StartTime.Value, DateTimeKind.Local)),
                 IsAllDay: !occurrence.Period.StartTime.HasTime))
             // Before any filter, since a series can go on forever.
             .TakeWhile(occurrence => occurrence.Start < to)
             .Where(occurrence => occurrence.Start >= from && !occurrence.IsAllDay && IsMeeting(occurrence.Event, owner))
             .Select(occurrence => ToMeeting(id, occurrence.Event, occurrence.Start))];
     }
-
-    private static DateTimeOffset ToInstant(CalDateTime time, CalendarFile file, string? zone) =>
-        time.HasTime && (time.TzId ?? zone) is { } known ? file.ToInstant(time.Value, known)
-        // A time without a zone means that time wherever you are.
-        : new DateTimeOffset(DateTime.SpecifyKind(time.Value, DateTimeKind.Local));
 
     private static bool IsMeeting(CalendarEvent calendarEvent, string? owner)
     {

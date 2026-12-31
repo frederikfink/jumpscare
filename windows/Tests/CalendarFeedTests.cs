@@ -96,6 +96,20 @@ public class CalendarFeedTests
             """))));
 
     [Fact]
+    public void FollowsAMoveThatNamesTheOldTimeInUtc() =>
+        Assert.Equal(["Standup 12 09:00", "Standup 13 13:00", "Standup 14 09:00"], Starts(Parse(Event("""
+            DTSTART;TZID=Europe/Copenhagen:20270104T100000
+            RRULE:FREQ=DAILY
+            UID:a
+            SUMMARY:Standup
+            """) + Event("""
+            DTSTART:20270113T130000Z
+            RECURRENCE-ID:20270113T090000Z
+            UID:a
+            SUMMARY:Standup
+            """))));
+
+    [Fact]
     public void FollowsAnOccurrenceMovedInFromAnotherWeek() =>
         Assert.Equal(["Review 13 12:00"], Starts(Parse(Event("""
             DTSTART:20270104T100000Z
@@ -208,6 +222,16 @@ public class CalendarFeedTests
     public void FollowsAMoveOutOfAZoneOnlyTheFileKnows(string moved) =>
         Assert.Equal(["Standup 12 09:00", "Standup 13 11:00", "Standup 14 09:00"], Starts(Parse(
             OwnZone + Event(OwnStandup + "RRULE:FREQ=DAILY") + Event($"{moved}\nUID:a\nSUMMARY:Standup"))));
+
+    [Theory]
+    [InlineData("DTSTART:20260701T090000Z", "RECURRENCE-ID:20270113T090000Z")]
+    [InlineData("DTSTART;TZID=tzone://Microsoft/Utc:20260701T090000", "RECURRENCE-ID:20270113T090000Z")]
+    [InlineData("DTSTART;TZID=Europe/Copenhagen:20260701T100000", "RECURRENCE-ID;TZID=Europe/Copenhagen:20270113T100000")]
+    public void FollowsAMoveIntoAZoneOnlyTheFileKnows(string start, string original) =>
+        Assert.Equal(["Standup 12 09:00", "Standup 13 14:00", "Standup 14 09:00"], Starts(Parse(
+            OwnZone
+            + Event($"{start}\nRRULE:FREQ=DAILY\nUID:a\nSUMMARY:Standup")
+            + Event($"DTSTART;TZID=Customized Time Zone:20270113T150000\n{original}\nUID:a\nSUMMARY:Standup"))));
 
     [Fact]
     public void FollowsSummerTimeInAZoneOnlyTheFileKnows() =>
