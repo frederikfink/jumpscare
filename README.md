@@ -9,7 +9,8 @@ An app for Mac and Windows that fills your screen before a meeting starts, so yo
   their app if you have it. **Snooze** brings the splash back in a minute. **Dismiss** closes it. Return joins and Esc dismisses.
 - **You choose when it appears**: 1 minute before, 5 minutes before, or a number you pick.
 - **Shows your next meeting** in the menu bar, or on Windows when you point at its icon.
-- **Skips** all-day, cancelled and declined events, and any calendar you turn off.
+- **Skips** all-day, cancelled and declined events, and any calendar you turn off. On Windows,
+  it can only tell that you declined in a Google calendar.
 - **Updates itself**, and never while a meeting is near.
 - **Keeps your meetings to yourself**: on a Mac it reads the Calendar app, and on Windows it
   fetches your calendar straight from Google or Microsoft. Apart from that, it only goes
@@ -85,7 +86,7 @@ which installs the updates.
 ```sh
 make app    # build into .build/Jumpscare.app
 make dmg    # build the download, .build/Jumpscare.dmg (needs Python 3.11 and the release keys)
-make test
+make test      # both apps (needs brew install dotnet)
 make windows   # build the Windows download (needs brew install dotnet makensis)
 make release VERSION=1.4 NOTES=notes.md   # test, build, ask, publish and check
 ```

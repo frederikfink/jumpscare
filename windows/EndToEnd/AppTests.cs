@@ -61,6 +61,11 @@ public sealed class AppTests(ReleaseInstall install) : IClassFixture<ReleaseInst
         welcome.Press("AddButton");
         await Desktop.WaitUntil("added calendar", () => welcome.Texts().Contains("Added: Work"));
 
+        // A website that breaks its promises.
+        await welcome.Type("Link", $"{InstalledApp.Address}{InstalledApp.BrokenPage}");
+        welcome.Press("AddButton");
+        await Desktop.WaitUntil("complaint", () => welcome.Texts().Contains("can't be read"));
+
         welcome.Press("LoginButton");
         await Desktop.WaitUntil("open at login", () =>
             Registry.GetValue(RunKey, "Jumpscare", null) as string == $"\"{InstalledApp.Program}\"", 5);
