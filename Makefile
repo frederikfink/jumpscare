@@ -64,7 +64,7 @@ windows:
 	# makensis crashes without a UTF-8 locale.
 	LC_ALL=en_US.UTF-8 makensis -V2 -DVERSION=$(WINDOWS_VERSION) \
 		-DFOUR_PART_VERSION=$$(echo $(WINDOWS_VERSION).0.0.0 | cut -d . -f 1-4) \
-		-DAPP=$(CURDIR)/.build/windows/Jumpscare.exe -DOUT=$(CURDIR)/$(WINDOWS_SETUP) windows/installer.nsi
+		-DAPP=$(CURDIR)/.build/windows -DOUT=$(CURDIR)/$(WINDOWS_SETUP) windows/installer.nsi
 
 # Opened with an empty environment, since the app would otherwise inherit this one, and
 # a coding agent's cleanup kills whatever carries its session's variables.
