@@ -29,6 +29,8 @@ public partial class App : Application
         ThreadPool.RegisterWaitForSingleObject(
             openSettings, (_, _) => Dispatcher.BeginInvoke(ShowSettings), null, Timeout.Infinite, executeOnlyOnce: false);
 
+        // For the menu beside the clock. The windows follow Theme.
+        System.Windows.Forms.Application.SetColorMode(System.Windows.Forms.SystemColorMode.System);
         preferences = new Preferences();
         calendars = new CalendarStore(preferences);
         scheduler = new AlertScheduler(calendars, preferences);
