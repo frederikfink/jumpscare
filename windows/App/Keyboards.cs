@@ -21,8 +21,9 @@ internal static partial class Keyboards
         if (front == handle) return;
         var frontThread = front == 0 ? 0 : GetWindowThreadProcessId(front, out _);
         var thisThread = GetCurrentThreadId();
-        // Joining an app that hangs would hang the splash with it.
-        var isJoined = frontThread != 0 && frontThread != thisThread && !IsHungAppWindow(front)
+        // Joining an app that is stuck would make the splash stuck too, so it has to answer first.
+        var isJoined = frontThread != 0 && frontThread != thisThread
+            && SendMessageTimeout(front, message: 0, 0, 0, AbortIfHung, milliseconds: 100, out _) != 0
             && AttachThreadInput(thisThread, frontThread, true);
         SetForegroundWindow(handle);
         if (isJoined) AttachThreadInput(thisThread, frontThread, false);
@@ -49,9 +50,11 @@ internal static partial class Keyboards
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool AttachThreadInput(uint thread, uint to, [MarshalAs(UnmanagedType.Bool)] bool attach);
 
-    [LibraryImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool IsHungAppWindow(nint window);
+    private const uint AbortIfHung = 2;
+
+    [LibraryImport("user32.dll", EntryPoint = "SendMessageTimeoutW")]
+    private static partial nint SendMessageTimeout(
+        nint window, uint message, nint first, nint second, uint flags, uint milliseconds, out nint result);
 
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]

@@ -17,8 +17,9 @@
     <SelfContained>true</SelfContained>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <DebugType>embedded</DebugType>
-    <!-- WPF's own theme for the settings window. -->
+    <!-- For calling Windows itself. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- WPF's own theme for the settings window. -->
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
   </PropertyGroup>
   <ItemGroup>
