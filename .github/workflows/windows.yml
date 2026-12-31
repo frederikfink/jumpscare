@@ -49,7 +49,7 @@ jobs:
         # Windows Server on Intel, and Windows 11 on ARM.
         os: [windows-latest, windows-11-arm]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6

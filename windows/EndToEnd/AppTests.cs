@@ -39,7 +39,7 @@ public sealed class AppTests(ReleaseInstall install) : IClassFixture<ReleaseInst
 
     private static Task SplashGone() => Desktop.WaitUntil("closed splash", () => InstalledApp.SplashWindow is null, 5);
 
-    [Theory]
+    [Theory(Timeout = 120_000)]
     [InlineData(false)]
     [InlineData(true)]
     public async Task WelcomesANewUser(bool isDark)
@@ -51,18 +51,19 @@ public sealed class AppTests(ReleaseInstall install) : IClassFixture<ReleaseInst
         await Task.Delay(500);
         Desktop.Screenshot($"welcome-{mode}");
 
-        welcome.Type("Link", "sam@example.com");
+        await welcome.Type("Link", "sam@example.com");
         welcome.Press("AddButton");
         await Desktop.WaitUntil("complaint", () => welcome.Texts().Contains("isn't a calendar link"));
-        welcome.Type("Link", $"{InstalledApp.Address}/nothing.ics");
+        await welcome.Type("Link", $"{InstalledApp.Address}/nothing.ics");
         welcome.Press("AddButton");
         await Desktop.WaitUntil("complaint", () => welcome.Texts().Contains("no longer works"));
-        welcome.Type("Link", InstalledApp.CalendarLink);
+        await welcome.Type("Link", InstalledApp.CalendarLink);
         welcome.Press("AddButton");
         await Desktop.WaitUntil("added calendar", () => welcome.Texts().Contains("Added: Work"));
 
         welcome.Press("LoginButton");
-        Assert.Equal($"\"{InstalledApp.Program}\"", Registry.GetValue(RunKey, "Jumpscare", null));
+        await Desktop.WaitUntil("open at login", () =>
+            Registry.GetValue(RunKey, "Jumpscare", null) as string == $"\"{InstalledApp.Program}\"", 5);
         Desktop.Screenshot($"welcome-done-{mode}");
 
         welcome.Press("TestButton");
@@ -85,16 +86,16 @@ public sealed class AppTests(ReleaseInstall install) : IClassFixture<ReleaseInst
         Assert.DoesNotContain("private-0123", saved);
 
         settings.Press("Custom");
-        settings.Type("Minutes", "7");
+        await settings.Type("Minutes", "7");
         await Desktop.WaitUntil("saved minutes", () =>
             File.ReadAllText(Path.Combine(InstalledApp.Roaming, "settings.json")).Contains("\"LeadMinutes\":7"));
         settings.Press("Remove Work");
         await Desktop.WaitUntil("removed calendar", () => settings.Find("Remove Work") is null);
         settings.Press("OpensAtLogin");
-        Assert.Null(Registry.GetValue(RunKey, "Jumpscare", null));
+        await Desktop.WaitUntil("no open at login", () => Registry.GetValue(RunKey, "Jumpscare", null) is null, 5);
     }
 
-    [Fact]
+    [Fact(Timeout = 240_000)]
     public async Task InterruptsAndGivesTheKeyboardBack()
     {
         var start = In(80);
@@ -161,7 +162,7 @@ public sealed class AppTests(ReleaseInstall install) : IClassFixture<ReleaseInst
         Assert.Null(InstalledApp.SplashWindow);
     }
 
-    [Fact]
+    [Fact(Timeout = 240_000)]
     public async Task SnoozesThenJoinsInZoom()
     {
         // Stands in for Zoom, and writes down the link it gets.
@@ -205,7 +206,7 @@ public sealed class AppTests(ReleaseInstall install) : IClassFixture<ReleaseInst
         }
     }
 
-    [Fact]
+    [Fact(Timeout = 240_000)]
     public async Task StaysAwayFromACalendarThatIsOff()
     {
         app.SetCalendar(InstalledApp.Event("Planning", In(75)));
@@ -220,7 +221,7 @@ public sealed class AppTests(ReleaseInstall install) : IClassFixture<ReleaseInst
         await Splash(3);
     }
 
-    [Fact]
+    [Fact(Timeout = 240_000)]
     public async Task IsLightWhenIdle()
     {
         app.SetCalendar(InstalledApp.Event("Planning", In(3600)));
@@ -236,7 +237,7 @@ public sealed class AppTests(ReleaseInstall install) : IClassFixture<ReleaseInst
         Assert.InRange(busy, 0, 0.02);
     }
 
-    [Fact]
+    [Fact(Timeout = 240_000)]
     public async Task UninstallsWithoutATrace()
     {
         app.SetCalendar();
@@ -255,29 +256,33 @@ public sealed class AppTests(ReleaseInstall install) : IClassFixture<ReleaseInst
     /// <summary>Covers the screen, stays on top and keeps what's typed.</summary>
     private sealed class FullScreenApp : IDisposable
     {
-        private readonly Forms.Form form;
-        private readonly Forms.TextBox box = new() { Dock = Forms.DockStyle.Fill, Multiline = true };
+        private Forms.Form form = null!;
+        private Forms.TextBox box = null!;
 
         public nint Handle { get; private set; }
         public string Text => form.Invoke(() => box.Text);
 
         public FullScreenApp()
         {
-            form = new Forms.Form
-            {
-                FormBorderStyle = Forms.FormBorderStyle.None,
-                WindowState = Forms.FormWindowState.Maximized,
-                TopMost = true,
-                BackColor = System.Drawing.Color.CornflowerBlue,
-                Controls = { box },
-            };
             using var isShown = new ManualResetEventSlim();
-            form.Shown += (_, _) =>
+            // Made on its own thread too, or the test would wait for a message loop it doesn't have.
+            var thread = new Thread(() =>
             {
-                Handle = form.Handle;
-                isShown.Set();
-            };
-            var thread = new Thread(() => Forms.Application.Run(form));
+                box = new Forms.TextBox { Dock = Forms.DockStyle.Fill, Multiline = true };
+                form = new Forms.Form
+                {
+                    FormBorderStyle = Forms.FormBorderStyle.None,
+                    WindowState = Forms.FormWindowState.Maximized,
+                    TopMost = true,
+                    Controls = { box },
+                };
+                form.Shown += (_, _) =>
+                {
+                    Handle = form.Handle;
+                    isShown.Set();
+                };
+                Forms.Application.Run(form);
+            });
             thread.SetApartmentState(ApartmentState.STA);
             thread.Start();
             isShown.Wait();
