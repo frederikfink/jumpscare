@@ -23,7 +23,7 @@ public static partial class Theme
         window.Resources["Soft"] = Brush(ink, 0.14);
         // What 60% ink comes to, but solid, since WPF draws see-through text too faint.
         window.Resources["Dim"] = Brush(IsDark ? Color.FromRgb(0x99, 0x99, 0x99) : Color.FromRgb(0x66, 0x66, 0x66));
-        window.Resources["Cover"] = Brush(paper, 0.9);
+        window.Resources["Cover"] = Brush(paper, 0.96);
         window.SourceInitialized += (_, _) =>
         {
             // Windows 10 before version 2004 doesn't know this, and keeps a light title bar.
