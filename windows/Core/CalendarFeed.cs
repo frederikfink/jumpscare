@@ -1,4 +1,3 @@
-using Ical.Net;
 using Ical.Net.CalendarComponents;
 using Ical.Net.DataTypes;
 
@@ -24,55 +23,44 @@ public sealed record CalendarFeed(string? Name, IReadOnlyList<Meeting> Meetings,
     /// Timed meetings from the past day to the next two that are neither cancelled nor
     /// declined. Reaches back a day, so a snoozed meeting is still here when its snooze ends.
     /// </summary>
-    /// <exception cref="FormatException">The text isn't a calendar.</exception>
+    /// <exception cref="FormatException">The text isn't a whole calendar.</exception>
     public static CalendarFeed Parse(string text, Uri link, DateTimeOffset now)
     {
-        if (!text.TrimStart('﻿', ' ', '\r', '\n').StartsWith("BEGIN:VCALENDAR", StringComparison.OrdinalIgnoreCase))
-            throw new FormatException("The link doesn't lead to a calendar.");
-        Calendar calendar;
-        try
-        {
-            calendar = Calendar.Load(text) ?? throw new FormatException("The calendar is empty.");
-        }
-        catch (Exception error) when (error is not FormatException)
-        {
-            throw new FormatException("The calendar can't be read.", error);
-        }
-
+        var file = new CalendarFile(text);
         var owner = Owner(link);
+        var from = now.AddDays(-1);
+        var to = now.AddDays(2);
         List<Meeting> meetings = [];
         List<string> unreadable = [];
-        // One series at a time, so an event the library can't handle doesn't hide the others.
-        foreach (var series in calendar.Events.GroupBy(calendarEvent => calendarEvent.Uid))
+        foreach (var series in file.Events.GroupBy(calendarEvent => calendarEvent.Uid ?? calendarEvent.Title))
         {
             try
             {
-                meetings.AddRange(Expand(series, owner, now.AddDays(-1), now.AddDays(2)));
+                meetings.AddRange(Expand(file, [.. series], owner, from, to));
             }
             catch (Exception)
             {
-                unreadable.Add(Title(series.First()));
+                // The library throws all kinds of exceptions. An event from long ago isn't missed.
+                if (series.Any(calendarEvent => calendarEvent.MayFallBetween(from, to))) unreadable.Add(series.First().Title);
             }
         }
-        return new CalendarFeed(
-            calendar.Properties.Get<string>("X-WR-CALNAME"),
-            [.. meetings.OrderBy(meeting => meeting.Id.Start)],
-            unreadable);
+        return new CalendarFeed(file.Name, [.. meetings.OrderBy(meeting => meeting.Id.Start)], unreadable);
     }
 
     private static List<Meeting> Expand(
-        IEnumerable<CalendarEvent> series, string? owner, DateTimeOffset from, DateTimeOffset to)
+        CalendarFile file, List<EventText> series, string? owner, DateTimeOffset from, DateTimeOffset to)
     {
-        // An occurrence that was moved or changed is an event of its own, which the library
-        // only matches to its series inside a calendar.
-        var calendar = new Calendar();
-        calendar.Events.AddRange(series);
+        var calendar = EventText.Load(series);
+        if (calendar.Events.Count != series.Count || calendar.Events.Any(calendarEvent => calendarEvent.Start is null))
+            throw new FormatException("An event doesn't say when it starts.");
+        // One zone for the series, which its moved occurrences are written in too.
+        var ownZone = series.Find(calendarEvent => calendarEvent.OwnZone is not null)?.OwnZone;
         return [.. calendar
             // A day early, since the library compares dates in the event's own time zone.
             .GetOccurrences<CalendarEvent>(new CalDateTime(from.UtcDateTime.AddDays(-1), "UTC"))
             .Select(occurrence => (
                 Event: (CalendarEvent)occurrence.Source,
-                Start: ToInstant(occurrence.Period.StartTime),
+                Start: ToInstant(occurrence.Period.StartTime, file, ownZone),
                 IsAllDay: !occurrence.Period.StartTime.HasTime))
             // Before any filter, since a series can go on forever.
             .TakeWhile(occurrence => occurrence.Start < to)
@@ -80,11 +68,16 @@ public sealed record CalendarFeed(string? Name, IReadOnlyList<Meeting> Meetings,
             .Select(occurrence => ToMeeting(occurrence.Event, occurrence.Start))];
     }
 
-    /// <summary>A time without a zone means that time wherever you are.</summary>
-    private static DateTimeOffset ToInstant(CalDateTime time) =>
-        time.IsFloating
-            ? new DateTimeOffset(DateTime.SpecifyKind(time.Value, DateTimeKind.Local))
-            : new DateTimeOffset(time.AsUtc);
+    private static DateTimeOffset ToInstant(CalDateTime time, CalendarFile file, string? ownZone)
+    {
+        // The file's own rules first. Countries change theirs, and the library then has old ones.
+        if (time.HasTime && (time.TzId ?? ownZone) is { } zone && file.ToInstant(time.Value, zone) is { } instant)
+            return instant;
+        if (!time.IsFloating) return new DateTimeOffset(time.AsUtc);
+        if (ownZone is not null) throw new FormatException($"The zone {ownZone} doesn't say its offset.");
+        // A time without a zone means that time wherever you are.
+        return new DateTimeOffset(DateTime.SpecifyKind(time.Value, DateTimeKind.Local));
+    }
 
     private static bool IsMeeting(CalendarEvent calendarEvent, string? owner)
     {
@@ -104,12 +97,9 @@ public sealed record CalendarFeed(string? Name, IReadOnlyList<Meeting> Meetings,
             calendarEvent.Location,
             calendarEvent.Description,
         ];
-        var title = Title(calendarEvent);
+        var title = string.IsNullOrWhiteSpace(calendarEvent.Summary) ? "Untitled" : calendarEvent.Summary;
         return new Meeting(new MeetingId(calendarEvent.Uid ?? title, start), title, Meeting.FindLink(string.Join('\n', places)));
     }
-
-    private static string Title(CalendarEvent calendarEvent) =>
-        string.IsNullOrWhiteSpace(calendarEvent.Summary) ? "Untitled" : calendarEvent.Summary;
 
     /// <summary>Whose calendar it is, which Google puts in the link: /calendar/ical/{email}/private-…/basic.ics.</summary>
     private static string? Owner(Uri link)
