@@ -12,11 +12,9 @@
     <Product>Jumpscare</Product>
     <Company>Frederik Fink</Company>
     <Description>Jumpscare</Description>
-    <!-- One file that runs without installing .NET first. -->
+    <!-- Runs without installing .NET first. Not as one file, which WPF can't start from. -->
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
-    <PublishSingleFile>true</PublishSingleFile>
-    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <DebugType>embedded</DebugType>
     <!-- WPF's own theme for the settings window. -->

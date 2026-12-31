@@ -6,7 +6,6 @@ RequestExecutionLevel user
 SetCompressor /SOLID lzma
 Name "Jumpscare"
 OutFile "${OUT}"
-InstallDir "$LOCALAPPDATA\Programs\Jumpscare"
 VIProductVersion "${FOUR_PART_VERSION}"
 VIAddVersionKey ProductName "Jumpscare"
 VIAddVersionKey FileDescription "Jumpscare Setup"
@@ -25,7 +24,8 @@ VIAddVersionKey LegalCopyright "Frederik Fink"
 !insertmacro MUI_LANGUAGE "English"
 
 ; An update starts while the old copy is quitting, and Windows can't replace a program that runs.
-!macro CloseApp
+!macro RemoveApp
+	SetOutPath "$TEMP"
 	${For} $0 1 20
 		ClearErrors
 		Delete "$INSTDIR\Jumpscare.exe"
@@ -38,12 +38,26 @@ VIAddVersionKey LegalCopyright "Frederik Fink"
 		${EndIf}
 		Sleep 500
 	${Next}
+	RMDir /r "$INSTDIR"
 !macroend
 
+; Set here so /D= can't change it, because everything in this folder is removed.
+!macro SetFolder
+	StrCpy $INSTDIR "$LOCALAPPDATA\Programs\Jumpscare"
+!macroend
+
+Function .onInit
+	!insertmacro SetFolder
+FunctionEnd
+
+Function un.onInit
+	!insertmacro SetFolder
+FunctionEnd
+
 Section
+	!insertmacro RemoveApp
 	SetOutPath "$INSTDIR"
-	!insertmacro CloseApp
-	File "/oname=Jumpscare.exe" "${APP}"
+	File /r "${APP}/*"
 	WriteUninstaller "$INSTDIR\Uninstall.exe"
 	CreateShortcut "$SMPROGRAMS\Jumpscare.lnk" "$INSTDIR\Jumpscare.exe"
 	WriteRegStr HKCU "${UNINSTALL}" DisplayName "Jumpscare"
@@ -59,9 +73,7 @@ Section
 SectionEnd
 
 Section Uninstall
-	!insertmacro CloseApp
-	Delete "$INSTDIR\Uninstall.exe"
-	RMDir "$INSTDIR"
+	!insertmacro RemoveApp
 	Delete "$SMPROGRAMS\Jumpscare.lnk"
 	; The settings hold the private calendar links, so they go too.
 	RMDir /r "$APPDATA\Jumpscare"
