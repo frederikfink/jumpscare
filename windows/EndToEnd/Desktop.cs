@@ -22,7 +22,7 @@ internal static partial class Desktop
             {
                 // It changed while being read.
             }
-            await Task.Delay(50);
+            await Task.Delay(50, TestContext.Current.CancellationToken);
         }
         Screenshot("failed");
         throw new TimeoutException($"No {what} within {seconds} s");

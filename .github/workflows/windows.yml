@@ -60,13 +60,15 @@ jobs:
           name: setups
           path: setups
       - run: dotnet run --project windows/Tests
-      - name: Close the privacy questions of a new Windows, which cover the desktop
+      - name: Close what a new Windows opens over the desktop
         run: |
           Get-Process | Where-Object MainWindowTitle | Format-Table Name, MainWindowTitle
           Get-Process UserOOBEBroker, WWAHost, CloudExperienceHost, WebExperienceHostApp, msedgewebview2 -ErrorAction Ignore |
             Stop-Process -Force -PassThru | Format-Table Name, Id
           if (-not (Get-Process explorer -ErrorAction Ignore)) { Start-Process explorer }
           Start-Sleep 5
+          # The Start menu.
+          (New-Object -ComObject WScript.Shell).SendKeys('{ESC}')
       - run: dotnet run --project windows/EndToEnd -- -showliveoutput
         env:
           SCREENSHOTS: ${{ github.workspace }}/screenshots
