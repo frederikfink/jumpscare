@@ -73,7 +73,7 @@ public sealed class InstalledApp : IDisposable
     public static async Task AddCalendar()
     {
         var welcome = await Desktop.WaitFor("welcome window", () => Desktop.Window("Welcome to Jumpscare"));
-        welcome.Type("LinkBox", CalendarLink);
+        welcome.Type("Link", CalendarLink);
         welcome.Press("AddButton");
         await Desktop.WaitUntil("added calendar", () => welcome.Texts().Contains("Added: Work"));
         welcome.Press("DoneButton");
