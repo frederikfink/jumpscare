@@ -156,6 +156,101 @@ public class CalendarFeedTests
         Assert.Equal(["Odd"], feed.Unreadable);
     }
 
+    [Theory]
+    [InlineData("TZID=\"tzone://Microsoft/Utc\"")]
+    [InlineData("TZID=tzone://Microsoft/Utc")]
+    public void ReadsOutlooksNameForUtc(string zone) =>
+        Assert.Equal(["Planning 13 09:00"], Starts(Parse(Event($"DTSTART;{zone}:20270113T090000\nUID:a\nSUMMARY:Planning"))));
+
+    [Theory]
+    [InlineData("20270113T100000", "13 09:00")] // Winter: an hour ahead of UTC.
+    [InlineData("20260701T100000\nRRULE:FREQ=DAILY;UNTIL=20270113T120000Z", "12 09:00", "13 09:00")]
+    public void ReadsAZoneOnlyTheFileKnows(string start, params string[] expected) =>
+        Assert.Equal(expected.Select(time => $"Planning {time}"), Starts(Parse("""
+            BEGIN:VTIMEZONE
+            TZID:Customized Time Zone
+            BEGIN:STANDARD
+            DTSTART:16010101T030000
+            TZOFFSETFROM:+0200
+            TZOFFSETTO:+0100
+            RRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=10
+            END:STANDARD
+            BEGIN:DAYLIGHT
+            DTSTART:16010101T020000
+            TZOFFSETFROM:+0100
+            TZOFFSETTO:+0200
+            RRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=3
+            END:DAYLIGHT
+            END:VTIMEZONE
+
+            """ + Event($"DTSTART;TZID=Customized Time Zone:{start}\nUID:a\nSUMMARY:Planning"))));
+
+    [Fact]
+    public void UsesSummerTimeFromTheFile()
+    {
+        var file = new CalendarFile(Lines("""
+            BEGIN:VCALENDAR
+            BEGIN:VTIMEZONE
+            TZID:Mine
+            BEGIN:STANDARD
+            DTSTART:16010101T030000
+            TZOFFSETTO:+0100
+            RRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=10
+            END:STANDARD
+            BEGIN:DAYLIGHT
+            DTSTART:16010101T020000
+            TZOFFSETTO:+0200
+            RRULE:FREQ=YEARLY;BYDAY=-1SU;BYMONTH=3
+            END:DAYLIGHT
+            END:VTIMEZONE
+            END:VCALENDAR
+            """));
+        Assert.Equal(TimeSpan.FromHours(2), file.ToInstant(new DateTime(2027, 7, 1, 10, 0, 0), "Mine")?.Offset);
+        Assert.Equal(TimeSpan.FromHours(1), file.ToInstant(new DateTime(2027, 12, 1, 10, 0, 0), "Mine")?.Offset);
+    }
+
+    [Fact]
+    public void TrustsTheFileOverOldRules() =>
+        // As if Copenhagen stayed on summer time, like Vancouver has since 2026.
+        Assert.Equal(["Planning 13 08:00"], Starts(Parse("""
+            BEGIN:VTIMEZONE
+            TZID:Europe/Copenhagen
+            BEGIN:STANDARD
+            TZOFFSETFROM:+0200
+            TZOFFSETTO:+0200
+            DTSTART:19700101T000000
+            END:STANDARD
+            END:VTIMEZONE
+
+            """ + Event("DTSTART;TZID=Europe/Copenhagen:20270113T100000\nUID:a\nSUMMARY:Planning"))));
+
+    [Fact]
+    public void ReadsACalendarWithGooglesYearZero() =>
+        Assert.Equal(["Planning 13 09:00"], Starts(Parse(
+            Event("DTSTART:20140113T090000Z\nCREATED:00001231T000000Z\nUID:a\nSUMMARY:Old")
+            + Event("DTSTART:20270113T090000Z\nCREATED:00001231T000000Z\nUID:b\nSUMMARY:Planning"))));
+
+    [Fact]
+    public void ReadsAnEventWithAnAlarm() =>
+        Assert.Equal(["Planning 13 09:00"], Starts(Parse(Event("""
+            DTSTART:20270113T090000Z
+            UID:a
+            BEGIN:VALARM
+            SUMMARY:Reminder
+            TRIGGER:-PT10M
+            END:VALARM
+            SUMMARY:Planning
+            """))));
+
+    [Theory]
+    [InlineData("DTSTART;TZID=Nowhere/Special:20270113T090000", true)]
+    [InlineData("DTSTART;TZID=Nowhere/Special:20150113T090000\nRRULE:FREQ=WEEKLY", true)]
+    [InlineData("SUMMARY:No start", true)]
+    [InlineData("DTSTART;TZID=Nowhere/Special:20150113T090000", false)]
+    [InlineData("DTSTART;TZID=Nowhere/Special:20150113T090000\nRRULE:FREQ=WEEKLY;UNTIL=20160101T000000Z", false)]
+    public void WarnsOnlyAboutAMeetingItCouldMiss(string lines, bool isReported) =>
+        Assert.Equal(isReported, Parse(Event($"{lines}\nUID:a")).Unreadable.Count == 1);
+
     [Fact]
     public void ReadsYearsOfHistoryQuickly()
     {
@@ -175,7 +270,7 @@ public class CalendarFeedTests
     [Theory]
     [InlineData("")]
     [InlineData("<!doctype html><title>Sign in</title>")]
-    [InlineData("BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nDTSTART:never")]
+    [InlineData("BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nDTSTART:20270113T0900")]
     public void RefusesWhatIsNotACalendar(string text) =>
         Assert.Throws<FormatException>(() => CalendarFeed.Parse(text, GoogleLink, Now));
 

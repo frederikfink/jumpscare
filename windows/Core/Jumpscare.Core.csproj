@@ -5,7 +5,10 @@
     <RootNamespace>Jumpscare</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Jumpscare.Tests" />
     <PackageReference Include="Ical.Net" Version="5.2.4" />
+    <!-- Newer than Ical.Net asks for, because it holds the time zone rules. -->
+    <PackageReference Include="NodaTime" Version="3.3.9" />
     <PackageReference Include="NetSparkleUpdater.Chaos.NaCl" Version="0.9.5" />
   </ItemGroup>
 </Project>
