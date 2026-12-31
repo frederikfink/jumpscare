@@ -234,6 +234,13 @@ public class CalendarFeedTests
             + Event($"DTSTART;TZID=Customized Time Zone:20270113T150000\n{original}\nUID:a\nSUMMARY:Standup"))));
 
     [Fact]
+    public void FollowsAnAllDayEventThatGetsATime() =>
+        Assert.Equal(["Conference 13 14:00"], Starts(Parse(
+            OwnZone
+            + Event("DTSTART;VALUE=DATE:20270104\nRRULE:FREQ=DAILY\nUID:a\nSUMMARY:Conference")
+            + Event("DTSTART;TZID=Customized Time Zone:20270113T150000\nRECURRENCE-ID;VALUE=DATE:20270113\nUID:a\nSUMMARY:Conference"))));
+
+    [Fact]
     public void FollowsSummerTimeInAZoneOnlyTheFileKnows() =>
         Assert.Equal(["Standup 06 08:00", "Standup 07 08:00", "Standup 08 08:00"], Starts(Parse(
             OwnZone + Event(OwnStandup + "RRULE:FREQ=DAILY"), now: new DateTimeOffset(2027, 7, 7, 0, 0, 0, TimeSpan.Zero).AddHours(8))));

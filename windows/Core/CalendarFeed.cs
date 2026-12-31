@@ -52,8 +52,8 @@ public sealed record CalendarFeed(string? Name, IReadOnlyList<Meeting> Meetings,
     {
         // Moved occurrences are events of their own, which can be in another zone. A time
         // without one means that time wherever you are.
-        var zone = (series.Find(calendarEvent => calendarEvent.Repeats) ?? series[0]).Zone;
-        var calendar = EventText.Load(zone is null ? series : series.Select(calendarEvent => file.OnClockOf(zone, calendarEvent)));
+        var zone = (series.Find(calendarEvent => calendarEvent.Repeats) ?? series[0]).Zone ?? TimeZoneInfo.Local.Id;
+        var calendar = EventText.Load(series.Select(calendarEvent => file.OnClockOf(zone, calendarEvent)));
         if (calendar.Events.Count != series.Count || calendar.Events.Any(calendarEvent => calendarEvent.Start is null))
             throw new FormatException("An event doesn't say when it starts.");
         return [.. calendar
@@ -61,9 +61,7 @@ public sealed record CalendarFeed(string? Name, IReadOnlyList<Meeting> Meetings,
             .GetOccurrences<CalendarEvent>(new CalDateTime(from.UtcDateTime.AddDays(-1), "UTC"))
             .Select(occurrence => (
                 Event: (CalendarEvent)occurrence.Source,
-                Start: occurrence.Period.StartTime is { HasTime: true } start && (zone ?? start.TzId) is { } known
-                    ? file.ToInstant(start.Value, known)
-                    : new DateTimeOffset(DateTime.SpecifyKind(occurrence.Period.StartTime.Value, DateTimeKind.Local)),
+                Start: file.ToInstant(occurrence.Period.StartTime.Value, zone),
                 IsAllDay: !occurrence.Period.StartTime.HasTime))
             // Before any filter, since a series can go on forever.
             .TakeWhile(occurrence => occurrence.Start < to)
