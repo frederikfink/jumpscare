@@ -5,6 +5,8 @@
     <TargetFramework>net11.0-windows</TargetFramework>
     <OutputType>Exe</OutputType>
     <RootNamespace>Jumpscare.EndToEnd</RootNamespace>
+    <!-- To measure in real pixels on a scaled display. -->
+    <ApplicationManifest>../App/app.manifest</ApplicationManifest>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>

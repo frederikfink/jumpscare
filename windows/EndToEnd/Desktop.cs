@@ -122,6 +122,49 @@ internal static partial class Desktop
         return ChangeDisplaySettings(ref mode, 0) == 0;
     }
 
+    public static uint Dpi
+    {
+        get
+        {
+            Marshal.ThrowExceptionForHR(GetDpiForMonitor(MonitorFromPoint(default, 1), 0, out var dpi, out _));
+            return dpi;
+        }
+    }
+
+    /// <summary>
+    /// Steps above the recommended size, as in Settings → Display → Scale. Windows has no
+    /// documented call for it, and this is what Settings itself uses.
+    /// </summary>
+    public static bool Scale(int steps)
+    {
+        const uint onlyActive = 2;
+        if (GetDisplayConfigBufferSizes(onlyActive, out var paths, out var modes) != 0) return false;
+        var path = new byte[paths * 72];
+        if (QueryDisplayConfig(onlyActive, ref paths, path, ref modes, new byte[modes * 64], 0) != 0) return false;
+        // A path starts with the display's adapter and number, which the request repeats.
+        var request = new byte[24];
+        BitConverter.GetBytes(-4).CopyTo(request, 0);
+        BitConverter.GetBytes(request.Length).CopyTo(request, 4);
+        path.AsSpan(0, 12).CopyTo(request.AsSpan(8));
+        BitConverter.GetBytes(steps).CopyTo(request, 20);
+        return DisplayConfigSetDeviceInfo(request) == 0;
+    }
+
+    [LibraryImport("user32.dll")]
+    private static partial int GetDisplayConfigBufferSizes(uint flags, out uint paths, out uint modes);
+
+    [LibraryImport("user32.dll")]
+    private static partial int QueryDisplayConfig(uint flags, ref uint paths, [Out] byte[] path, ref uint modes, [Out] byte[] mode, nint topology);
+
+    [LibraryImport("user32.dll")]
+    private static partial int DisplayConfigSetDeviceInfo(byte[] request);
+
+    [LibraryImport("shcore.dll")]
+    private static partial int GetDpiForMonitor(nint monitor, int type, out uint x, out uint y);
+
+    [DllImport("user32.dll")]
+    private static extern nint MonitorFromPoint(Point point, uint flags);
+
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     private struct DisplayMode
     {
