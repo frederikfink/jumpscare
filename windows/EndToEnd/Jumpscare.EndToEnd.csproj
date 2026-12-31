@@ -8,7 +8,8 @@
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
+    <!-- Desktop.WaitFor stops a test that runs out of time. -->
+    <NoWarn>$(NoWarn);xUnit1051;xUnit1069</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" Version="4.0.4" />
