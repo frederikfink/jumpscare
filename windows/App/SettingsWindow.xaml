@@ -26,8 +26,8 @@
       <local:CalendarLinkBox x:Name="LinkBox" />
 
       <TextBlock Style="{StaticResource Heading}">Jumpscare</TextBlock>
-      <CheckBox x:Name="OpensAtLogin" Click="ChangeOpensAtLogin">Open at login</CheckBox>
-      <CheckBox x:Name="UpdatesAutomatically" Click="ChangeUpdatesAutomatically">Update automatically</CheckBox>
+      <CheckBox x:Name="OpensAtLogin" Checked="ChangeOpensAtLogin" Unchecked="ChangeOpensAtLogin">Open at login</CheckBox>
+      <CheckBox x:Name="UpdatesAutomatically" Checked="ChangeUpdatesAutomatically" Unchecked="ChangeUpdatesAutomatically">Update automatically</CheckBox>
       <TextBlock x:Name="VersionText" Margin="0,6,0,0" Opacity="0.7" />
     </StackPanel>
   </ScrollViewer>

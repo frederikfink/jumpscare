@@ -87,7 +87,7 @@ choices. Everything not listed follows the decisions above.
   Easy to add to
 - **D22. A declined meeting is recognized by the email in Google's link.** Other links don't
   say whose calendar it is, so there a declined meeting still shows.
-- **D23. The splash is 90% opaque without a blur.** Windows only blurs behind a window that
+- **D23. The splash is 96% opaque without a blur.** Windows only blurs behind a window that
   has the keyboard. Teams and Zoom show no logo on Join.
 - **D24. One icon beside the clock, no choice of eight.** SF Symbols are Apple's. The next
   meeting shows when you point at it, since Windows has no text there.

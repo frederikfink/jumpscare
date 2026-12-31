@@ -50,15 +50,19 @@ public partial class SettingsWindow : Window
 
         var isIncluded = new CheckBox { Content = new TextBlock { Text = calendar.Name }, IsChecked = calendar.IsIncluded };
         AutomationProperties.SetName(isIncluded, calendar.Name);
-        isIncluded.Click += (_, _) =>
-            preferences.SetCalendars(preferences.Calendars.Select(other =>
-                other.Link == calendar.Link ? other with { IsIncluded = isIncluded.IsChecked == true } : other));
+        // Not Click, which screen readers don't cause.
+        isIncluded.Checked += (_, _) => Include(calendar, true);
+        isIncluded.Unchecked += (_, _) => Include(calendar, false);
 
         var details = new StackPanel { Children = { isIncluded } };
         if (calendars.Problem(calendar.Link) is { } problem)
             details.Children.Add(new TextBlock { Text = problem, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 12, 0) });
         return new DockPanel { Margin = new Thickness(0, 0, 0, 10), Children = { remove, details } };
     }
+
+    private void Include(CalendarSource calendar, bool isIncluded) =>
+        preferences.SetCalendars(preferences.Calendars.Select(other =>
+            other.Link == calendar.Link ? other with { IsIncluded = isIncluded } : other));
 
     private void ChooseLead(object sender, RoutedEventArgs e)
     {
@@ -77,9 +81,16 @@ public partial class SettingsWindow : Window
     /// <summary>Puts back the number in use when what was typed isn't one.</summary>
     private void ShowMinutes(object sender, RoutedEventArgs e) => Minutes.Text = $"{preferences.LeadMinutes}";
 
-    private void ChangeOpensAtLogin(object sender, RoutedEventArgs e) =>
-        preferences.OpensAtLogin = OpensAtLogin.IsChecked == true;
+    /// <summary>Also runs when <see cref="Refresh"/> shows a change made elsewhere, which is already saved.</summary>
+    private void ChangeOpensAtLogin(object sender, RoutedEventArgs e)
+    {
+        var isChecked = OpensAtLogin.IsChecked == true;
+        if (preferences.OpensAtLogin != isChecked) preferences.OpensAtLogin = isChecked;
+    }
 
-    private void ChangeUpdatesAutomatically(object sender, RoutedEventArgs e) =>
-        preferences.UpdatesAutomatically = UpdatesAutomatically.IsChecked == true;
+    private void ChangeUpdatesAutomatically(object sender, RoutedEventArgs e)
+    {
+        var isChecked = UpdatesAutomatically.IsChecked == true;
+        if (preferences.UpdatesAutomatically != isChecked) preferences.UpdatesAutomatically = isChecked;
+    }
 }
