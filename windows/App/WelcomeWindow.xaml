@@ -23,7 +23,7 @@
     </Style>
   </Window.Resources>
   <StackPanel Margin="40">
-    <Image Source="Jumpscare.ico" Width="64" Height="64" HorizontalAlignment="Left" />
+    <Image x:Name="Logo" RenderOptions.BitmapScalingMode="HighQuality" Width="64" Height="64" HorizontalAlignment="Left" />
     <TextBlock FontSize="32" Margin="0,12,0,4">Welcome to Jumpscare</TextBlock>
     <TextBlock Foreground="{DynamicResource Dim}">It fills your screen before a meeting starts, so you can't miss it.</TextBlock>
 

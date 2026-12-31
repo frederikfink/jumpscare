@@ -4,7 +4,7 @@
   <StackPanel>
     <DockPanel>
       <Button x:Name="AddButton" DockPanel.Dock="Right" Margin="8,0,0,0" MinWidth="72" IsDefault="True" Click="Add">Add</Button>
-      <TextBox x:Name="LinkBox" VerticalContentAlignment="Center" Padding="6,5"
+      <TextBox x:Name="Link" VerticalContentAlignment="Center" Padding="6,5"
                AutomationProperties.Name="Private calendar link" TextChanged="ClearProblem" />
     </DockPanel>
     <TextBlock x:Name="ProblemText" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="Collapsed" />
