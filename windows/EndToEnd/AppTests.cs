@@ -51,13 +51,13 @@ public sealed class AppTests(ReleaseInstall install) : IClassFixture<ReleaseInst
         await Task.Delay(500);
         Desktop.Screenshot($"welcome-{mode}");
 
-        welcome.Type("LinkBox", "sam@example.com");
+        welcome.Type("Link", "sam@example.com");
         welcome.Press("AddButton");
         await Desktop.WaitUntil("complaint", () => welcome.Texts().Contains("isn't a calendar link"));
-        welcome.Type("LinkBox", $"{InstalledApp.Address}/nothing.ics");
+        welcome.Type("Link", $"{InstalledApp.Address}/nothing.ics");
         welcome.Press("AddButton");
         await Desktop.WaitUntil("complaint", () => welcome.Texts().Contains("no longer works"));
-        welcome.Type("LinkBox", InstalledApp.CalendarLink);
+        welcome.Type("Link", InstalledApp.CalendarLink);
         welcome.Press("AddButton");
         await Desktop.WaitUntil("added calendar", () => welcome.Texts().Contains("Added: Work"));
 
