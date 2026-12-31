@@ -9,16 +9,24 @@ internal sealed partial class EventText
 {
     public List<string> Lines { get; } = [];
 
-    /// <summary>The zone it starts in, if only the file it comes from knows it.</summary>
-    public string? OwnZone { get; set; }
+    /// <summary>The zone it starts in, or null.</summary>
+    public string? Zone => Lines.Find(line => line.StartsWith("DTSTART", StringComparison.OrdinalIgnoreCase)) is { } start
+        ? CalendarFile.ZoneOf(start)
+        : null;
+
+    public bool Repeats => Value("RRULE") is not null || Value("RDATE") is not null;
 
     public string? Uid => Value("UID");
 
     public string Title => Value("SUMMARY") is { Length: > 0 } title ? CalendarFile.Unescape(title) : "Untitled";
 
-    /// <summary>Whether it could take place in a period, judged without reading it. In doubt, yes.</summary>
+    /// <summary>
+    /// Whether it could be a meeting in a period, judged without reading it. In doubt, yes.
+    /// </summary>
     public bool MayFallBetween(DateTimeOffset from, DateTimeOffset to)
     {
+        // Without a time it lasts all day, and those don't count.
+        if (Value("DTSTART") is { } day && !day.Contains('T')) return false;
         // A day extra on both sides, because its zone may be what can't be read.
         var first = from.UtcDateTime.Date.AddDays(-1);
         var last = to.UtcDateTime.Date.AddDays(1);

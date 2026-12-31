@@ -36,7 +36,7 @@ public sealed record CalendarFeed(string? Name, IReadOnlyList<Meeting> Meetings,
         {
             try
             {
-                meetings.AddRange(Expand(file, [.. series], owner, from, to));
+                meetings.AddRange(Expand(file, series.Key, [.. series], owner, from, to));
             }
             catch (Exception)
             {
@@ -48,36 +48,31 @@ public sealed record CalendarFeed(string? Name, IReadOnlyList<Meeting> Meetings,
     }
 
     private static List<Meeting> Expand(
-        CalendarFile file, List<EventText> series, string? owner, DateTimeOffset from, DateTimeOffset to)
+        CalendarFile file, string id, List<EventText> series, string? owner, DateTimeOffset from, DateTimeOffset to)
     {
-        var calendar = EventText.Load(series);
+        // Moved occurrences are events of their own, which can be in another zone.
+        var zone = (series.Find(calendarEvent => calendarEvent.Repeats) ?? series[0]).Zone;
+        if (!file.HasRules(zone, to.Year)) zone = null;
+        var calendar = EventText.Load(zone is null ? series : series.Select(calendarEvent => file.OnClockOf(zone, calendarEvent)));
         if (calendar.Events.Count != series.Count || calendar.Events.Any(calendarEvent => calendarEvent.Start is null))
             throw new FormatException("An event doesn't say when it starts.");
-        // One zone for the series, which its moved occurrences are written in too.
-        var ownZone = series.Find(calendarEvent => calendarEvent.OwnZone is not null)?.OwnZone;
         return [.. calendar
             // A day early, since the library compares dates in the event's own time zone.
             .GetOccurrences<CalendarEvent>(new CalDateTime(from.UtcDateTime.AddDays(-1), "UTC"))
             .Select(occurrence => (
                 Event: (CalendarEvent)occurrence.Source,
-                Start: ToInstant(occurrence.Period.StartTime, file, ownZone),
+                Start: ToInstant(occurrence.Period.StartTime, file, zone),
                 IsAllDay: !occurrence.Period.StartTime.HasTime))
             // Before any filter, since a series can go on forever.
             .TakeWhile(occurrence => occurrence.Start < to)
             .Where(occurrence => occurrence.Start >= from && !occurrence.IsAllDay && IsMeeting(occurrence.Event, owner))
-            .Select(occurrence => ToMeeting(occurrence.Event, occurrence.Start))];
+            .Select(occurrence => ToMeeting(id, occurrence.Event, occurrence.Start))];
     }
 
-    private static DateTimeOffset ToInstant(CalDateTime time, CalendarFile file, string? ownZone)
-    {
-        // The file's own rules first. Countries change theirs, and the library then has old ones.
-        if (time.HasTime && (time.TzId ?? ownZone) is { } zone && file.ToInstant(time.Value, zone) is { } instant)
-            return instant;
-        if (!time.IsFloating) return new DateTimeOffset(time.AsUtc);
-        if (ownZone is not null) throw new FormatException($"The zone {ownZone} doesn't say its offset.");
+    private static DateTimeOffset ToInstant(CalDateTime time, CalendarFile file, string? zone) =>
+        time.HasTime && (time.TzId ?? zone) is { } known ? file.ToInstant(time.Value, known)
         // A time without a zone means that time wherever you are.
-        return new DateTimeOffset(DateTime.SpecifyKind(time.Value, DateTimeKind.Local));
-    }
+        : new DateTimeOffset(DateTime.SpecifyKind(time.Value, DateTimeKind.Local));
 
     private static bool IsMeeting(CalendarEvent calendarEvent, string? owner)
     {
@@ -87,7 +82,7 @@ public sealed record CalendarFeed(string? Name, IReadOnlyList<Meeting> Meetings,
         return !isDeclined && !string.Equals(calendarEvent.Status, "CANCELLED", StringComparison.OrdinalIgnoreCase);
     }
 
-    private static Meeting ToMeeting(CalendarEvent calendarEvent, DateTimeOffset start)
+    private static Meeting ToMeeting(string id, CalendarEvent calendarEvent, DateTimeOffset start)
     {
         string?[] places =
         [
@@ -98,7 +93,7 @@ public sealed record CalendarFeed(string? Name, IReadOnlyList<Meeting> Meetings,
             calendarEvent.Description,
         ];
         var title = string.IsNullOrWhiteSpace(calendarEvent.Summary) ? "Untitled" : calendarEvent.Summary;
-        return new Meeting(new MeetingId(calendarEvent.Uid ?? title, start), title, Meeting.FindLink(string.Join('\n', places)));
+        return new Meeting(new MeetingId(id, start), title, Meeting.FindLink(string.Join('\n', places)));
     }
 
     /// <summary>Whose calendar it is, which Google puts in the link: /calendar/ical/{email}/private-…/basic.ics.</summary>
