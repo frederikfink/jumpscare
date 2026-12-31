@@ -221,6 +221,51 @@ public sealed class AppTests(ReleaseInstall install) : IClassFixture<ReleaseInst
         await Splash(3);
     }
 
+    /// <summary>Like most laptops, where Windows makes everything 125% or 150% as large.</summary>
+    [Fact(Timeout = 240_000)]
+    public async Task CoversAScaledDisplay()
+    {
+        var size = Desktop.Screen.Size;
+        app.SetCalendar(InstalledApp.Event("Planning", In(3600)));
+        await InstalledApp.StartFresh();
+        var welcome = await Desktop.WaitFor("welcome window", () => Desktop.Window("Welcome to Jumpscare"));
+        try
+        {
+            Assert.True(Desktop.Resize(1920, 1080), "Can't resize the display");
+            welcome.Press("TestButton");
+            await Splash();
+            await CoversTheScreen(1920, 1080);
+
+            // While it shows.
+            Assert.True(Desktop.Scale(2), "Can't scale the display");
+            await Desktop.WaitUntil("scaled display", () => Desktop.Dpi > 96, 5);
+            TestContext.Current.TestOutputHelper?.WriteLine($"Scaled to {Desktop.Dpi / 96.0:P0}");
+            await Task.Delay(1500);
+            await CoversTheScreen(1920, 1080);
+            InstalledApp.SplashWindow!.Press("Dismiss");
+            await SplashGone();
+
+            // And from the start.
+            welcome.Press("TestButton");
+            await Splash();
+            await CoversTheScreen(1920, 1080);
+            await Task.Delay(700);
+            Desktop.Screenshot("splash-scaled");
+            InstalledApp.SplashWindow!.Press("Dismiss");
+            await SplashGone();
+        }
+        finally
+        {
+            Desktop.Scale(0);
+            Desktop.Resize(size.Width, size.Height);
+        }
+    }
+
+    private static Task CoversTheScreen(int width, int height) =>
+        Desktop.WaitUntil($"splash of {width} × {height}", () =>
+            InstalledApp.SplashWindow?.Current.BoundingRectangle is { X: 0, Y: 0 } bounds
+            && bounds.Width == width && bounds.Height == height, 5);
+
     [Fact(Timeout = 240_000)]
     public async Task ShowsTheDayBesideTheClock()
     {
@@ -247,7 +292,8 @@ public sealed class AppTests(ReleaseInstall install) : IClassFixture<ReleaseInst
         app.SetCalendar(InstalledApp.Event("Planning", In(3600)));
         await InstalledApp.StartFresh();
         await InstalledApp.AddCalendar();
-        await Task.Delay(5000);
+        // Once it has started and looked for an update.
+        await Task.Delay(40_000);
         using var process = Assert.Single(InstalledApp.Running);
         var before = process.TotalProcessorTime;
         await Task.Delay(30_000);
