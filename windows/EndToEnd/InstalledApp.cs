@@ -12,6 +12,8 @@ public sealed class InstalledApp : IDisposable
 {
     public const string Address = "http://127.0.0.1:8123";
     public const string CalendarLink = $"{Address}/calendar/ical/sam%40example.com/private-0123/basic.ics";
+    /// <summary>Says it is compressed, in letters nobody knows, and is neither.</summary>
+    public const string BrokenPage = "/broken.ics";
     private const string Themes = @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
 
     public static readonly string Roaming =
@@ -102,7 +104,13 @@ public sealed class InstalledApp : IDisposable
             {
                 return;
             }
-            if (Pages.TryGetValue(context.Request.Url!.AbsolutePath, out var page)) await context.Response.OutputStream.WriteAsync(page);
+            if (context.Request.Url!.AbsolutePath == BrokenPage)
+            {
+                context.Response.Headers["Content-Encoding"] = "gzip";
+                context.Response.ContentType = "text/calendar; charset=nonsense";
+                await context.Response.OutputStream.WriteAsync("not gzip"u8.ToArray());
+            }
+            else if (Pages.TryGetValue(context.Request.Url!.AbsolutePath, out var page)) await context.Response.OutputStream.WriteAsync(page);
             else context.Response.StatusCode = 404;
             context.Response.Close();
         }
