@@ -13,11 +13,11 @@ public partial class CalendarLinkBox : UserControl
     private async void Add(object sender, RoutedEventArgs e)
     {
         AddButton.IsEnabled = false;
-        var problem = await Calendars!.Add(LinkBox.Text);
+        var problem = await Calendars!.Add(Link.Text);
         AddButton.IsEnabled = true;
         if (problem is null)
         {
-            LinkBox.Clear();
+            Link.Clear();
             return;
         }
         ProblemText.Text = problem;

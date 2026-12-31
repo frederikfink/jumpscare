@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Media.Imaging;
 
 namespace Jumpscare;
 
@@ -15,6 +16,10 @@ public partial class WelcomeWindow : Window
         Theme.Apply(this);
         InitializeComponent();
         LinkBox.Calendars = calendars;
+        // The largest, since an image only shows the first of an icon's sizes.
+        Logo.Source = BitmapDecoder
+            .Create(new Uri("pack://application:,,,/Jumpscare.ico"), BitmapCreateOptions.None, BitmapCacheOption.OnLoad)
+            .Frames.MaxBy(frame => frame.PixelWidth);
         preferences.Changed += Refresh;
         Closed += (_, _) => preferences.Changed -= Refresh;
         Refresh();
