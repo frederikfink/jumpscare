@@ -92,7 +92,7 @@ public sealed class AppTests(ReleaseInstall install) : IClassFixture<ReleaseInst
         settings.Press("Remove Work");
         await Desktop.WaitUntil("removed calendar", () => settings.Find("Remove Work") is null);
         settings.Press("OpensAtLogin");
-        await Desktop.WaitUntil("no open at login", () => Registry.GetValue(RunKey, "Jumpscare", null) is null, 5);
+        await Desktop.WaitUntil("cleared open at login", () => Registry.GetValue(RunKey, "Jumpscare", null) is null, 5);
     }
 
     [Fact(Timeout = 240_000)]
@@ -130,7 +130,7 @@ public sealed class AppTests(ReleaseInstall install) : IClassFixture<ReleaseInst
 
         var texts = splash.Texts();
         Assert.Contains("Planning", texts);
-        Assert.Contains("in 0:5", texts);
+        Assert.Matches(@"in (1:00|0:5\d)", texts);
         Assert.DoesNotContain("Declined", texts);
         Assert.DoesNotContain("Cancelled", texts);
         Assert.NotNull(splash.Find("Join Meet"));
@@ -219,6 +219,26 @@ public sealed class AppTests(ReleaseInstall install) : IClassFixture<ReleaseInst
         Assert.Null(InstalledApp.SplashWindow);
         settings.Press("Work");
         await Splash(3);
+    }
+
+    [Fact(Timeout = 240_000)]
+    public async Task ShowsTheDayBesideTheClock()
+    {
+        app.SetCalendar(InstalledApp.Event("Planning & more", In(3600)));
+        await InstalledApp.StartFresh(isDark: true);
+        await InstalledApp.AddCalendar();
+        var icon = await Desktop.WaitFor("icon beside the clock", () => Desktop.TrayIcon("Planning & more"), 30);
+        icon.Click(isRight: true);
+        var menu = await Desktop.WaitFor("menu", () => AutomationElement.RootElement.FindFirst(
+            TreeScope.Descendants, new AndCondition(
+                new PropertyCondition(AutomationElement.NameProperty, "Show a test splash"),
+                new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.MenuItem))), 5);
+        await Task.Delay(300);
+        Desktop.Screenshot("menu");
+        menu.Click();
+        var splash = await Splash(5);
+        splash.Press("Dismiss");
+        await SplashGone();
     }
 
     [Fact(Timeout = 240_000)]

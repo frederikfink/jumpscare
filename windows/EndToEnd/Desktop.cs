@@ -60,12 +60,31 @@ internal static partial class Desktop
     }
 
     /// <summary>A real click with the pointer, in the middle of an element.</summary>
-    public static void Click(this AutomationElement element)
+    public static void Click(this AutomationElement element, bool isRight = false)
     {
         var bounds = element.Current.BoundingRectangle;
         SetCursorPos((int)(bounds.X + bounds.Width / 2), (int)(bounds.Y + bounds.Height / 2));
-        mouse_event(2, 0, 0, 0, 0);
-        mouse_event(4, 0, 0, 0, 0);
+        mouse_event(isRight ? 8u : 2u, 0, 0, 0, 0);
+        mouse_event(isRight ? 16u : 4u, 0, 0, 0, 0);
+    }
+
+    /// <summary>The app's icon, by what it says when pointed at. Opens the hidden icons to find it.</summary>
+    public static AutomationElement? TrayIcon(string text)
+    {
+        var buttons = new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button);
+        var trays = AutomationElement.RootElement.FindAll(TreeScope.Children, Condition.TrueCondition)
+            .Cast<AutomationElement>()
+            .Where(window => window.Current.ClassName is "Shell_TrayWnd" or "TopLevelWindowForOverflowXamlIsland" or "NotifyIconOverflowWindow")
+            .SelectMany(window => window.FindAll(TreeScope.Descendants, buttons).Cast<AutomationElement>())
+            .ToList();
+        var icon = trays.Find(button =>
+            button.Current.Name.Contains(text) && !button.Current.IsOffscreen && button.Current.BoundingRectangle.Width > 0);
+        if (icon is null)
+        {
+            trays.Find(button => button.Current.Name.Contains("Show Hidden Icons", StringComparison.OrdinalIgnoreCase))?.Click();
+            Thread.Sleep(700);
+        }
+        return icon;
     }
 
     /// <summary>Real key presses, which go to whichever window has the keyboard.</summary>
