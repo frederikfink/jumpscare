@@ -7,31 +7,36 @@ permissions:
   contents: read
 jobs:
   build:
-    # On a Mac, like a release.
-    runs-on: macos-latest
+    # A release builds on a Mac, but GitHub's are often hard to get. The commands are the same.
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 11.0.x
-      - run: brew install makensis
+      - run: sudo apt-get update && sudo apt-get install --yes nsis
       - run: dotnet run --project windows/Tests
-      - run: make windows
+      - name: Build the download
+        run: |
+          mkdir -p .build/setups
+          version=$(python3 -c 'import plistlib; print(plistlib.load(open("Info.plist", "rb"))["CFBundleShortVersionString"])')
+          make windows WINDOWS_VERSION=$version WINDOWS_SETUP=.build/setups/release.exe
       - name: Build two versions to update between, with a throwaway key
         run: |
-          mkdir -p .build/setups keys
-          mv .build/Jumpscare-Setup.exe .build/setups/release.exe
-          public=$(echo 'import CryptoKit; import Foundation
-          let key = Curve25519.Signing.PrivateKey()
-          try key.rawRepresentation.base64EncodedString().write(toFile: "keys/update.key", atomically: true, encoding: .utf8)
-          print(key.publicKey.rawRepresentation.base64EncodedString())' | swift -)
+          openssl genpkey -algorithm ed25519 -out key.pem
+          public=$(openssl pkey -in key.pem -pubout -outform DER | tail -c 32 | base64)
           for version in 1.0 1.1; do
             make windows WINDOWS_VERSION=$version WINDOWS_SETUP=.build/setups/$version.exe \
               WINDOWS_FLAGS="-p:UpdateKey=$public -p:UpdateFeed=http://127.0.0.1:8123/windows-update.txt"
           done
-          JUMPSCARE_KEYS=keys WINDOWS_DOWNLOAD=http://127.0.0.1:8123/Jumpscare-Setup.exe \
-            scripts/windows-update.sh 1.1 .build/setups/1.1.exe .build/setups/1.1.txt
+          cd .build/setups
+          # What scripts/windows-update.sh writes, which needs a Mac.
+          printf '{"version":"1.1","url":"http://127.0.0.1:8123/Jumpscare-Setup.exe","sha256":"%s"}' \
+            "$(sha256sum 1.1.exe | cut -d ' ' -f 1)" > json
+          openssl pkeyutl -sign -rawin -inkey ../../key.pem -in json | base64 --wrap 0 > signature
+          printf '%s\n%s' "$(cat signature)" "$(cat json)" > 1.1.txt
+          rm json signature
       - uses: actions/upload-artifact@v7
         with:
           name: setups
